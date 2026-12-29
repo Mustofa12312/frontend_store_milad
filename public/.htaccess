@@ -2,9 +2,8 @@
   RewriteEngine On
   RewriteBase /
 
-  # Do not rewrite API, Filament Admin, or Storage requests
+  # Do not rewrite API or Storage requests
   RewriteRule ^api/ - [L]
-  RewriteRule ^admin - [L]
   RewriteRule ^storage/ - [L]
 
   RewriteCond %{REQUEST_FILENAME} !-f
