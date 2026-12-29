@@ -1,15 +1,17 @@
-import { CheckCircle2, Download, Search } from 'lucide-react';
+import { CheckCircle2, Download, MessageCircle, Search } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { PaymentInstructions } from '../components/checkout/PaymentInstructions';
 import { OrderStatusBadge, PaymentStatusBadge } from '../components/common/StatusBadge';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useStoreConfig } from '../hooks/useStoreQueries';
 import { storeApi } from '../services/storeApi';
 import { formatDateTimeWIB, formatRupiah } from '../utils/formatters';
 
 export function OrderSuccessPage() {
   useDocumentTitle('Pesanan Berhasil Dibuat');
   const location = useLocation();
+  const { data: config } = useStoreConfig();
 
   const initialData = (() => {
     if (location.state?.order) return location.state;
@@ -103,6 +105,19 @@ export function OrderSuccessPage() {
             <Search className="w-4 h-4" />
             <span>Halaman Lacak Pesanan</span>
           </Link>
+          {config?.store_whatsapp && (
+            <a
+              href={`https://wa.me/${config.store_whatsapp}?text=${encodeURIComponent(
+                `Assalamu'alaikum Panitia Panyeppen Heritage Store.\nSaya ingin konfirmasi pesanan:\nNo. Pesanan: ${order.order_number}\nNama: ${order.customer_name}\nTotal: ${formatRupiah(order.grand_total)}${order.is_preorder ? '\nTipe: Pre-Order' : ''}`
+              )}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-[#13462E] border border-[#13462E] text-white text-sm font-semibold hover:bg-[#191C1E] transition-colors"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>Konfirmasi WhatsApp</span>
+            </a>
+          )}
         </div>
       </div>
 

@@ -2,9 +2,13 @@
   RewriteEngine On
   RewriteBase /
 
-  # Do not rewrite API or Storage requests
+  # Do not rewrite backend routes, API, Filament panel, or Storage requests
   RewriteRule ^api/ - [L]
   RewriteRule ^storage/ - [L]
+  RewriteRule ^panel(/.*)?$ - [L]
+  RewriteRule ^admin-files/ - [L]
+  RewriteRule ^sitemap\.xml$ - [L]
+  RewriteRule ^robots\.txt$ - [L]
 
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d

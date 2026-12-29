@@ -1,17 +1,19 @@
 import { useQuery } from '@tanstack/react-query';
-import { Clock, Download, Package, Search } from 'lucide-react';
+import { Clock, Download, MessageCircle, Package, Search } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PaymentInstructions } from '../components/checkout/PaymentInstructions';
 import { OrderStatusBadge, PaymentStatusBadge } from '../components/common/StatusBadge';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useStoreConfig } from '../hooks/useStoreQueries';
 import { extractApiError } from '../services/api';
 import { storeApi } from '../services/storeApi';
 import { formatDateTimeWIB, formatRupiah } from '../utils/formatters';
 
 export function TrackingPage() {
   useDocumentTitle('Lacak Pesanan', 'Lacak status pesanan dan pembayaran Anda di Panyeppen Heritage.');
+  const { data: config } = useStoreConfig();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const queryOrder = searchParams.get('order') || '';
@@ -131,6 +133,18 @@ export function TrackingPage() {
                   >
                     <Download className="w-3.5 h-3.5" /> Invoice PDF
                   </a>
+                  {config?.store_whatsapp && (
+                    <a
+                      href={`https://wa.me/${config.store_whatsapp}?text=${encodeURIComponent(
+                        `Assalamu'alaikum Panitia, saya ingin menanyakan pesanan ${order.order_number} a.n. ${order.customer_name}.`
+                      )}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-[#13462E] text-white text-xs font-semibold hover:bg-[#191C1E] transition-colors"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" /> Hubungi WA
+                    </a>
+                  )}
                 </div>
               </div>
 

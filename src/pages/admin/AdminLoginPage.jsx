@@ -12,7 +12,7 @@ export function AdminLoginPage() {
   const navigate = useNavigate();
   const { token, user, setAuth } = useAdminAuthStore();
 
-  const [email, setEmail] = useState('superadmin@panyeppen.com');
+  const [email, setEmail] = useState(import.meta.env.DEV ? 'superadmin@panyeppen.com' : '');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -58,7 +58,7 @@ export function AdminLoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="superadmin@panyeppen.com"
+              placeholder="admin@panyeppen.com"
               className="w-full rounded-sm border border-[#E5E7EB] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#13462E]"
             />
           </div>
@@ -85,13 +85,15 @@ export function AdminLoginPage() {
           </button>
         </form>
 
-        <div className="bg-[#F4F5F7] border border-[#E5E7EB] rounded-sm p-3.5 text-[11px] text-[#5C5F60] space-y-1">
-          <div className="font-semibold text-[#13462E]">Akun Demo Seeder (Password: Password123!):</div>
-          <div>Super Admin: <code className="text-[#191C1E]">superadmin@panyeppen.com</code></div>
-          <div>Admin Produk: <code className="text-[#191C1E]">produk@panyeppen.com</code></div>
-          <div>Admin Pesanan: <code className="text-[#191C1E]">pesanan@panyeppen.com</code></div>
-          <div>Admin Keuangan: <code className="text-[#191C1E]">keuangan@panyeppen.com</code></div>
-        </div>
+        {import.meta.env.DEV && (
+          <div className="bg-[#F4F5F7] border border-[#E5E7EB] rounded-sm p-3.5 text-[11px] text-[#5C5F60] space-y-1">
+            <div className="font-semibold text-[#13462E]">Akun Demo Seeder (Password: Password123!):</div>
+            <div>Super Admin: <code className="text-[#191C1E]">superadmin@panyeppen.com</code></div>
+            <div>Admin Produk: <code className="text-[#191C1E]">produk@panyeppen.com</code></div>
+            <div>Admin Pesanan: <code className="text-[#191C1E]">pesanan@panyeppen.com</code></div>
+            <div>Admin Keuangan: <code className="text-[#191C1E]">keuangan@panyeppen.com</code></div>
+          </div>
+        )}
 
         <div className="text-center">
           <Link to="/" className="text-xs font-semibold text-[#13462E] hover:underline">

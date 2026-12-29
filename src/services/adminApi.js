@@ -62,11 +62,30 @@ export const adminApi = {
   getCategories: async () => (await adminClient.get('/admin/categories')).data.data,
   createCategory: async (payload) => (await adminClient.post('/admin/categories', payload)).data,
   updateCategory: async (id, payload) => (await adminClient.patch(`/admin/categories/${id}`, payload)).data,
+  uploadCategoryImage: async (id, formData) =>
+    (await adminClient.post(`/admin/categories/${id}/image`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })).data,
   deleteCategory: async (id) => (await adminClient.delete(`/admin/categories/${id}`)).data,
 
   getProducts: async (params) => (await adminClient.get('/admin/products', { params })).data,
   createProduct: async (payload) => (await adminClient.post('/admin/products', payload)).data,
   updateProduct: async (id, payload) => (await adminClient.patch(`/admin/products/${id}`, payload)).data,
+  deleteProduct: async (id) => (await adminClient.delete(`/admin/products/${id}`)).data,
+  uploadProductImage: async (id, formData) =>
+    (await adminClient.post(`/admin/products/${id}/images`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })).data,
+  setPrimaryProductImage: async (id, imageId) =>
+    (await adminClient.patch(`/admin/products/${id}/images/${imageId}/primary`)).data,
+  deleteProductImage: async (id, imageId) =>
+    (await adminClient.delete(`/admin/products/${id}/images/${imageId}`)).data,
+  createProductVariant: async (id, payload) =>
+    (await adminClient.post(`/admin/products/${id}/variants`, payload)).data,
+  updateProductVariant: async (id, variantId, payload) =>
+    (await adminClient.patch(`/admin/products/${id}/variants/${variantId}`, payload)).data,
+  deleteProductVariant: async (id, variantId) =>
+    (await adminClient.delete(`/admin/products/${id}/variants/${variantId}`)).data,
   adjustStock: async (id, payload) => (await adminClient.post(`/admin/products/${id}/adjust-stock`, payload)).data,
   getInventoryTransactions: async (params) => (await adminClient.get('/admin/inventory-transactions', { params })).data,
 
@@ -102,6 +121,10 @@ export const adminApi = {
   // Settings & Users (Super Admin)
   getSettings: async () => (await adminClient.get('/admin/settings')).data.data,
   updateSettings: async (payload) => (await adminClient.patch('/admin/settings', payload)).data,
+  uploadQrisImage: async (formData) =>
+    (await adminClient.post('/admin/settings/qris-image', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })).data,
   getUsers: async () => (await adminClient.get('/admin/users')).data.data,
   createUser: async (payload) => (await adminClient.post('/admin/users', payload)).data,
   updateUser: async (id, payload) => (await adminClient.patch(`/admin/users/${id}`, payload)).data,
