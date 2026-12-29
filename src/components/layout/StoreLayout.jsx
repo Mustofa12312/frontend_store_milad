@@ -4,7 +4,7 @@ import { Navbar } from './Navbar';
 
 export function StoreLayout() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F6EF] text-[#252925]">
+    <div className="min-h-screen flex flex-col bg-white text-[#191C1E]">
       <Navbar />
       <main className="flex-1">
         <Outlet />

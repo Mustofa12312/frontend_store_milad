@@ -24,96 +24,88 @@ export function ProductCard({ product }) {
   };
 
   return (
-    <div className="group bg-white rounded-2xl border border-[#123B2A]/10 overflow-hidden shadow-xs hover:shadow-md hover:border-[#C5A15B]/60 transition-all flex flex-col">
-      <Link to={`/products/${product.slug}`} className="relative aspect-square bg-[#F8F6EF] overflow-hidden block">
-        {product.primary_image_url ? (
-          <img
-            src={product.primary_image_url}
-            alt={product.name}
-            loading="lazy"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-[#123B2A]/40 font-heritage">
-            Panyeppen Heritage
-          </div>
-        )}
-
-        <div className="absolute top-3 left-3 flex flex-col gap-1.5">
-          {hasDiscount && (
-            <span className="px-2.5 py-1 rounded-full bg-[#C5A15B] text-[#123B2A] text-[11px] font-bold shadow-xs">
-              Hemat {product.discount_percentage}%
+    <article className="bg-white flex flex-col justify-between gap-3 group">
+      <div className="space-y-3">
+        <Link
+          to={`/products/${product.slug}`}
+          className="relative aspect-square bg-[#F6F6F6] rounded-sm border border-[#E5E7EB] overflow-hidden flex items-center justify-center p-5 group-hover:border-[#13462E] transition-colors duration-150 ease-out"
+        >
+          {hasDiscount ? (
+            <span className="absolute top-2.5 right-2.5 z-10 px-2.5 py-1 bg-[#C9A24D] text-[#191C1E] rounded-sm text-[11px] font-semibold uppercase tracking-wider">
+              HEMAT {product.discount_percentage}%
             </span>
-          )}
-          {product.is_featured && (
-            <span className="px-2.5 py-1 rounded-full bg-[#123B2A] text-[#F8F6EF] text-[10px] font-semibold tracking-wider uppercase">
-              Unggulan
+          ) : product.is_featured ? (
+            <span className="absolute top-2.5 right-2.5 z-10 px-2.5 py-1 bg-[#13462E] text-white rounded-sm text-[11px] font-semibold uppercase tracking-wider">
+              EDISI MILAD
             </span>
-          )}
-        </div>
+          ) : null}
 
-        {outOfStock && (
-          <div className="absolute inset-0 bg-[#252925]/55 flex items-center justify-center">
-            <span className="px-3 py-1 rounded-full bg-white text-[#252925] text-xs font-semibold">
-              Stok Habis
-            </span>
-          </div>
-        )}
-      </Link>
-
-      <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-        <div>
-          {product.category?.name && (
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#1B513B]/80 mb-1">
-              {product.category.name}
-            </p>
+          {product.primary_image_url ? (
+            <img
+              src={product.primary_image_url}
+              alt={product.name}
+              loading="lazy"
+              className="w-full h-full object-cover rounded-sm group-hover:scale-105 transition-transform duration-250 ease-out"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-[#5C5F60] font-heritage text-sm">
+              Panyeppen Heritage
+            </div>
           )}
+
+          {outOfStock && (
+            <div className="absolute inset-0 bg-[#191C1E]/55 flex items-center justify-center">
+              <span className="px-3 py-1 rounded-sm bg-white text-[#191C1E] text-xs font-semibold uppercase tracking-wider">
+                Stok Habis
+              </span>
+            </div>
+          )}
+        </Link>
+
+        <header className="flex flex-col gap-1">
           <Link
             to={`/products/${product.slug}`}
-            className="font-heritage font-semibold text-[#252925] group-hover:text-[#123B2A] line-clamp-2 text-sm sm:text-base leading-snug"
+            className="text-base font-semibold text-[#191C1E] group-hover:text-[#13462E] transition-colors duration-150 ease-out line-clamp-1"
           >
             {product.name}
           </Link>
-        </div>
-
-        <div>
-          <div className="flex items-baseline gap-2 flex-wrap">
-            <span className="text-base sm:text-lg font-bold text-[#123B2A]">
-              {formatRupiah(product.effective_price)}
-            </span>
-            {hasDiscount && (
-              <span className="text-xs text-[#252925]/45 line-through">
-                {formatRupiah(product.price)}
-              </span>
-            )}
-          </div>
-
-          <div className="mt-3 flex items-center justify-between gap-2">
-            <span className="text-[11px] text-[#252925]/60">
-              {outOfStock ? 'Habis' : `Stok: ${product.available_stock}`} • Terjual {product.sold_count}
-            </span>
-
-            {product.has_variants ? (
-              <Link
-                to={`/products/${product.slug}`}
-                className="px-3 py-1.5 rounded-lg bg-[#F8F6EF] border border-[#123B2A]/20 text-[#123B2A] text-xs font-semibold hover:bg-[#123B2A] hover:text-white transition-colors"
-              >
-                Pilih Varian
-              </Link>
-            ) : (
-              <button
-                type="button"
-                disabled={outOfStock}
-                onClick={handleQuickAdd}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#123B2A] text-[#F8F6EF] text-xs font-semibold hover:bg-[#1B513B] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-              >
-                <ShoppingCart className="w-3.5 h-3.5" />
-                <span>Tambah</span>
-              </button>
-            )}
-          </div>
-        </div>
+          <p className="text-[13px] text-[#5C5F60] line-clamp-1">
+            {product.category?.name || 'Suvenir Resmi'} · {outOfStock ? 'Habis' : `Stok ${product.available_stock}`}
+          </p>
+        </header>
       </div>
-    </div>
+
+      <footer className="flex items-center justify-between pt-1">
+        <div className="flex items-baseline gap-2 flex-wrap">
+          <span className="text-base font-semibold text-[#13462E] tabular-nums">
+            {formatRupiah(product.effective_price)}
+          </span>
+          {hasDiscount && (
+            <span className="text-xs text-[#5C5F60]/70 line-through tabular-nums">
+              {formatRupiah(product.price)}
+            </span>
+          )}
+        </div>
+
+        {product.has_variants ? (
+          <Link
+            to={`/products/${product.slug}`}
+            className="px-2.5 py-1 rounded-sm border border-[#E5E7EB] text-[11px] font-semibold text-[#191C1E] hover:border-[#13462E] hover:text-[#13462E] transition-colors uppercase tracking-wider"
+          >
+            Varian
+          </Link>
+        ) : (
+          <button
+            type="button"
+            disabled={outOfStock}
+            onClick={handleQuickAdd}
+            aria-label={`Tambah ${product.name} ke keranjang`}
+            className="text-[#5C5F60] hover:text-[#13462E] p-1.5 rounded-sm border border-transparent hover:border-[#E5E7EB] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          >
+            <ShoppingCart className="w-[18px] h-[18px]" />
+          </button>
+        )}
+      </footer>
+    </article>
   );
 }

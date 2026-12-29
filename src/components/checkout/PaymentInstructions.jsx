@@ -55,38 +55,38 @@ export function PaymentInstructions({ order, phone, onProofUploaded }) {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-2xl border border-[#123B2A]/15 p-5 sm:p-6 shadow-xs space-y-5">
-        <div className="flex items-center justify-between flex-wrap gap-2 border-b border-[#123B2A]/10 pb-4">
+      <div className="bg-white rounded-sm border border-[#E5E7EB] p-6 space-y-5">
+        <div className="flex items-center justify-between flex-wrap gap-2 border-b border-[#E5E7EB] pb-4">
           <div>
-            <h3 className="font-heritage text-lg font-bold text-[#123B2A]">Instruksi Pembayaran</h3>
-            <p className="text-xs text-[#252925]/70">
+            <h3 className="font-heritage text-xl font-semibold text-[#13462E]">Instruksi Pembayaran</h3>
+            <p className="text-xs text-[#5C5F60] mt-1">
               Transfer tepat sesuai nominal total tagihan sebelum batas waktu berakhir.
             </p>
           </div>
           <div className="text-right">
-            <div className="text-xs text-[#252925]/60">Total Tagihan</div>
-            <div className="text-xl font-bold text-[#123B2A]">{formatRupiah(order.grand_total)}</div>
+            <div className="text-xs text-[#5C5F60]">Total Tagihan</div>
+            <div className="text-xl font-semibold text-[#13462E] tabular-nums">{formatRupiah(order.grand_total)}</div>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-xl bg-[#F8F6EF] p-4 border border-[#C5A15B]/40 space-y-3">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[#123B2A]">
-              <Building2 className="w-4 h-4 text-[#C5A15B]" />
+          <div className="rounded-sm bg-[#F4F5F7] p-4 border border-[#E5E7EB] space-y-3">
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#13462E]">
+              <Building2 className="w-4 h-4 text-[#C9A24D]" />
               <span>Transfer Bank Resmi Panitia</span>
             </div>
             <div className="space-y-2.5">
               {(config?.bank_accounts || []).map((bank, idx) => (
-                <div key={idx} className="bg-white rounded-lg p-3 border border-[#123B2A]/10 flex items-center justify-between gap-2">
+                <div key={idx} className="bg-white rounded-sm p-3 border border-[#E5E7EB] flex items-center justify-between gap-2">
                   <div>
-                    <div className="text-xs font-semibold text-[#1B513B]">{bank.bank_name}</div>
-                    <div className="font-mono text-sm font-bold text-[#252925]">{bank.account_number}</div>
-                    <div className="text-[11px] text-[#252925]/65">a.n. {bank.account_holder}</div>
+                    <div className="text-xs font-semibold text-[#13462E]">{bank.bank_name}</div>
+                    <div className="font-mono text-sm font-semibold text-[#191C1E] tabular-nums">{bank.account_number}</div>
+                    <div className="text-[11px] text-[#5C5F60]">a.n. {bank.account_holder}</div>
                   </div>
                   <button
                     type="button"
                     onClick={() => copyText(bank.account_number)}
-                    className="p-2 rounded-lg bg-[#F8F6EF] hover:bg-[#C5A15B]/20 text-[#123B2A]"
+                    className="p-2 rounded-sm bg-[#F4F5F7] hover:bg-[#EBF3EA] text-[#13462E] border border-[#E5E7EB]"
                     title="Salin nomor rekening"
                   >
                     {copiedAcc === bank.account_number ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
@@ -96,80 +96,80 @@ export function PaymentInstructions({ order, phone, onProofUploaded }) {
             </div>
           </div>
 
-          <div className="rounded-xl bg-[#F8F6EF] p-4 border border-[#C5A15B]/40 flex flex-col items-center justify-center text-center">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[#123B2A] mb-2">
-              <QrCode className="w-4 h-4 text-[#C5A15B]" />
+          <div className="rounded-sm bg-[#F4F5F7] p-4 border border-[#E5E7EB] flex flex-col items-center justify-center text-center">
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#13462E] mb-2">
+              <QrCode className="w-4 h-4 text-[#C9A24D]" />
               <span>QRIS Manual</span>
             </div>
             {config?.qris_image_url ? (
               <img
                 src={config.qris_image_url}
                 alt="QRIS Panyeppen Heritage Store"
-                className="w-40 h-40 bg-white p-2 rounded-xl border border-[#123B2A]/15"
+                className="w-40 h-40 bg-white p-2 rounded-sm border border-[#E5E7EB]"
               />
             ) : (
-              <div className="w-40 h-40 bg-white rounded-xl flex items-center justify-center text-xs text-stone-500">
+              <div className="w-40 h-40 bg-white rounded-sm border border-[#E5E7EB] flex items-center justify-center text-xs text-[#5C5F60]">
                 QRIS tersedia
               </div>
             )}
-            <p className="text-xs font-medium text-[#123B2A] mt-2">{config?.qris_merchant_name}</p>
-            <p className="text-[11px] text-[#252925]/65">Dapat dipindai melalui seluruh e-wallet &amp; m-banking</p>
+            <p className="text-xs font-semibold text-[#13462E] mt-2">{config?.qris_merchant_name}</p>
+            <p className="text-[11px] text-[#5C5F60]">Dapat dipindai melalui seluruh e-wallet &amp; m-banking</p>
           </div>
         </div>
       </div>
 
       {order.payment?.rejection_reason && (
-        <div className="rounded-xl bg-rose-50 border border-rose-200 p-4 text-sm text-rose-800">
+        <div className="rounded-sm bg-rose-50 border border-rose-200 p-4 text-sm text-rose-800">
           <div className="font-semibold mb-1">Pembayaran Sebelumnya Ditolak</div>
           <p>{order.payment.rejection_reason}</p>
         </div>
       )}
 
       {canUploadProof && (
-        <form onSubmit={handleUpload} className="bg-white rounded-2xl border border-[#123B2A]/15 p-5 sm:p-6 shadow-xs space-y-4">
+        <form onSubmit={handleUpload} className="bg-white rounded-sm border border-[#E5E7EB] p-6 space-y-4">
           <div className="flex items-center gap-2">
-            <UploadCloud className="w-5 h-5 text-[#123B2A]" />
-            <h3 className="font-heritage text-lg font-bold text-[#123B2A]">Unggah Bukti Pembayaran</h3>
+            <UploadCloud className="w-5 h-5 text-[#13462E]" />
+            <h3 className="font-heritage text-xl font-semibold text-[#13462E]">Unggah Bukti Pembayaran</h3>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#252925] mb-1.5">Metode Pembayaran</label>
+              <label className="block text-xs font-semibold text-[#191C1E] mb-1.5">Metode Pembayaran</label>
               <select
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value)}
-                className="w-full rounded-xl border border-[#123B2A]/20 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-[#123B2A]"
+                className="w-full rounded-sm border border-[#E5E7EB] px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-[#13462E]"
               >
                 <option value="bank_transfer">Transfer Bank</option>
                 <option value="qris">QRIS Manual</option>
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#252925] mb-1.5">File Bukti (JPG, PNG, WebP, PDF maks. 5MB)</label>
+              <label className="block text-xs font-semibold text-[#191C1E] mb-1.5">File Bukti (JPG, PNG, WebP, PDF maks. 5MB)</label>
               <input
                 type="file"
                 accept=".jpg,.jpeg,.png,.webp,.pdf"
                 onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-                className="w-full text-sm file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-[#123B2A] file:text-white file:text-xs file:font-semibold hover:file:bg-[#1B513B]"
+                className="w-full text-sm file:mr-3 file:py-2 file:px-3 file:rounded-sm file:border-0 file:bg-[#13462E] file:text-white file:text-xs file:font-semibold hover:file:bg-[#191C1E]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#252925] mb-1.5">Catatan Tambahan (Opsional)</label>
+            <label className="block text-xs font-semibold text-[#191C1E] mb-1.5">Catatan Tambahan (Opsional)</label>
             <input
               type="text"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Contoh: Transfer dari BSI a.n. Ahmad"
-              className="w-full rounded-xl border border-[#123B2A]/20 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#123B2A]"
+              className="w-full rounded-sm border border-[#E5E7EB] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#13462E]"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#123B2A] text-[#F8F6EF] font-semibold text-sm hover:bg-[#1B513B] disabled:opacity-50 transition-colors"
+            className="w-full sm:w-auto px-6 py-3 rounded-sm bg-[#C9A24D] text-[#191C1E] border border-[#C9A24D] font-semibold text-sm hover:bg-[#FFEFD4] disabled:opacity-50 transition-colors"
           >
             {submitting ? 'Mengunggah...' : 'Kirim Bukti Pembayaran'}
           </button>

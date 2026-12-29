@@ -1,31 +1,43 @@
 @import "tailwindcss";
 
 @theme {
-  --color-heritage-green: #123B2A;
-  --color-heritage-forest: #1B513B;
-  --color-heritage-gold: #C5A15B;
-  --color-heritage-ivory: #F8F6EF;
-  --color-heritage-charcoal: #252925;
+  --color-primary: #13462E;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #EBF3EA;
+  --color-on-primary-container: #002112;
+  --color-accent: #C9A24D;
+  --color-on-accent: #191C1E;
+  --color-accent-soft: #FFEFD4;
+  --color-surface: #FFFFFF;
+  --color-on-surface: #191C1E;
+  --color-on-surface-variant: #5C5F60;
+  --color-surface-container-low: #F6F6F6;
+  --color-surface-container: #F4F5F7;
+  --color-surface-container-high: #EFEFEF;
+  --color-hero-canvas: #ECEFF4;
+  --color-dark-ink: #191C1E;
+  --color-outline: #757779;
+  --color-outline-variant: #E5E7EB;
 
   --font-serif: 'Playfair Display', Georgia, serif;
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    color: #191C1E;
+    background-color: #FFFFFF;
   }
 
-  h1, h2, h3, .font-heritage {
+  h1, h2, .font-heritage {
     font-family: var(--font-serif);
   }
 }
 
-.heritage-pattern {
-  background-color: #123B2A;
-  background-image: radial-gradient(rgba(197, 161, 91, 0.14) 1px, transparent 1px),
-    radial-gradient(rgba(197, 161, 91, 0.08) 1px, #123B2A 1px);
-  background-size: 32px 32px;
-  background-position: 0 0, 16px 16px;
+.hero-numeral-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(19, 70, 46, 0.14);
+  user-select: none;
 }

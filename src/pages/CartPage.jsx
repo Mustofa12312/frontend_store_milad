@@ -14,19 +14,19 @@ export function CartPage() {
 
   if (items.length === 0) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-5">
-        <div className="w-16 h-16 rounded-2xl bg-[#123B2A]/10 text-[#123B2A] flex items-center justify-center mx-auto">
-          <ShoppingBag className="w-8 h-8" />
+      <div className="max-w-3xl mx-auto px-6 py-20 text-center space-y-5">
+        <div className="w-16 h-16 rounded-sm bg-[#F4F5F7] border border-[#E5E7EB] text-[#13462E] flex items-center justify-center mx-auto">
+          <ShoppingBag className="w-7 h-7" />
         </div>
-        <h1 className="font-heritage text-2xl sm:text-3xl font-bold text-[#123B2A]">
+        <h1 className="font-heritage text-2xl sm:text-3xl font-semibold text-[#13462E]">
           Keranjang Belanja Anda Kosong
         </h1>
-        <p className="text-sm text-[#252925]/70">
+        <p className="text-sm text-[#5C5F60]">
           Jelajahi suvenir resmi Milad 2 Abad Panyeppen dan tambahkan produk pilihan Anda.
         </p>
         <Link
           to="/products"
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#123B2A] text-white text-sm font-semibold hover:bg-[#1B513B]"
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-sm bg-[#C9A24D] border border-[#C9A24D] text-[#191C1E] text-sm font-semibold hover:bg-[#FFEFD4]"
         >
           <span>Mulai Belanja</span>
           <ArrowRight className="w-4 h-4" />
@@ -36,46 +36,49 @@ export function CartPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-      <h1 className="font-heritage text-3xl font-bold text-[#123B2A] mb-8">Keranjang Belanja</h1>
+    <div className="max-w-[1280px] mx-auto px-6 lg:px-12 py-10">
+      <div className="border-b border-[#E5E7EB] pb-4 mb-8">
+        <span className="text-xs font-semibold uppercase tracking-widest text-[#5C5F60]">Ringkasan Pilihan</span>
+        <h1 className="font-heritage text-3xl font-semibold text-[#13462E] mt-1">Keranjang Belanja</h1>
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-8 space-y-4">
           {items.map((item) => (
             <div
               key={item.key}
-              className="bg-white rounded-2xl border border-[#123B2A]/10 p-4 sm:p-5 flex gap-4 items-center shadow-xs"
+              className="bg-white rounded-sm border border-[#E5E7EB] p-4 sm:p-5 flex gap-4 items-center"
             >
-              <Link to={`/products/${item.slug}`} className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-[#F8F6EF] overflow-hidden shrink-0">
+              <Link to={`/products/${item.slug}`} className="w-20 h-20 sm:w-24 sm:h-24 rounded-sm bg-[#F6F6F6] border border-[#E5E7EB] p-1 overflow-hidden shrink-0">
                 {item.image_url && (
-                  <img src={item.image_url} alt={item.name} className="w-full h-full object-cover" />
+                  <img src={item.image_url} alt={item.name} className="w-full h-full object-cover rounded-sm" />
                 )}
               </Link>
 
               <div className="flex-1 min-w-0">
-                <Link to={`/products/${item.slug}`} className="font-heritage font-bold text-[#123B2A] hover:underline line-clamp-1">
+                <Link to={`/products/${item.slug}`} className="font-semibold text-[#191C1E] hover:text-[#13462E] line-clamp-1">
                   {item.name}
                 </Link>
                 {item.variant_label && (
-                  <p className="text-xs text-[#252925]/65 mt-0.5">{item.variant_label}</p>
+                  <p className="text-xs text-[#5C5F60] mt-0.5">{item.variant_label}</p>
                 )}
-                <p className="text-sm font-semibold text-[#123B2A] mt-1">{formatRupiah(item.price)}</p>
+                <p className="text-sm font-semibold text-[#13462E] mt-1 tabular-nums">{formatRupiah(item.price)}</p>
 
                 <div className="flex items-center justify-between gap-4 mt-3">
-                  <div className="inline-flex items-center rounded-lg border border-[#123B2A]/20">
+                  <div className="inline-flex items-center rounded-sm border border-[#E5E7EB]">
                     <button
                       type="button"
                       onClick={() => updateQuantity(item.key, item.quantity - 1)}
-                      className="p-1.5 hover:bg-[#F8F6EF]"
+                      className="p-1.5 hover:bg-[#F4F5F7]"
                       aria-label="Kurangi"
                     >
                       <Minus className="w-3.5 h-3.5" />
                     </button>
-                    <span className="w-9 text-center text-xs font-semibold">{item.quantity}</span>
+                    <span className="w-9 text-center text-xs font-semibold tabular-nums">{item.quantity}</span>
                     <button
                       type="button"
                       onClick={() => updateQuantity(item.key, item.quantity + 1)}
-                      className="p-1.5 hover:bg-[#F8F6EF]"
+                      className="p-1.5 hover:bg-[#F4F5F7]"
                       aria-label="Tambah"
                     >
                       <Plus className="w-3.5 h-3.5" />
@@ -83,13 +86,13 @@ export function CartPage() {
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <span className="font-bold text-sm text-[#123B2A]">
+                    <span className="font-semibold text-sm text-[#13462E] tabular-nums">
                       {formatRupiah(item.price * item.quantity)}
                     </span>
                     <button
                       type="button"
                       onClick={() => removeItem(item.key)}
-                      className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg"
+                      className="p-1.5 text-[#BA1A1A] hover:bg-rose-50 rounded-sm"
                       aria-label="Hapus item"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -102,24 +105,24 @@ export function CartPage() {
         </div>
 
         <div className="lg:col-span-4">
-          <div className="bg-white rounded-2xl border border-[#123B2A]/15 p-6 space-y-5 sticky top-24 shadow-xs">
-            <h2 className="font-heritage text-xl font-bold text-[#123B2A]">Ringkasan Belanja</h2>
-            <div className="space-y-2 text-sm border-b border-[#123B2A]/10 pb-4">
+          <div className="bg-[#F4F5F7] rounded-sm border border-[#E5E7EB] p-6 space-y-5 sticky top-24">
+            <h2 className="font-heritage text-xl font-semibold text-[#13462E]">Ringkasan Belanja</h2>
+            <div className="space-y-2 text-sm border-b border-[#E5E7EB] pb-4">
               <div className="flex justify-between">
-                <span className="text-[#252925]/70">Total Item</span>
-                <span className="font-medium">{items.reduce((s, i) => s + i.quantity, 0)} pcs</span>
+                <span className="text-[#5C5F60]">Total Item</span>
+                <span className="font-semibold tabular-nums">{items.reduce((s, i) => s + i.quantity, 0)} pcs</span>
               </div>
-              <div className="flex justify-between text-base font-bold text-[#123B2A]">
+              <div className="flex justify-between text-base font-semibold text-[#13462E]">
                 <span>Subtotal</span>
-                <span>{formatRupiah(subtotal)}</span>
+                <span className="tabular-nums">{formatRupiah(subtotal)}</span>
               </div>
             </div>
-            <p className="text-xs text-[#252925]/65">
+            <p className="text-xs text-[#5C5F60]">
               Kode voucher &amp; metode pengambilan (Ambil di Lokasi atau Kirim Ekspedisi) dipilih di halaman checkout.
             </p>
             <Link
               to="/checkout"
-              className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-[#123B2A] text-white font-semibold text-sm hover:bg-[#1B513B] transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-sm bg-[#C9A24D] border border-[#C9A24D] text-[#191C1E] font-semibold text-sm hover:bg-[#FFEFD4] transition-colors"
             >
               <span>Lanjut ke Checkout</span>
               <ArrowRight className="w-4 h-4" />

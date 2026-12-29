@@ -76,9 +76,9 @@ export function CheckoutPage() {
 
   if (items.length === 0) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-16 text-center space-y-4">
-        <h1 className="font-heritage text-2xl font-bold text-[#123B2A]">Tidak Ada Produk untuk Di-checkout</h1>
-        <Link to="/products" className="inline-block px-5 py-2.5 rounded-xl bg-[#123B2A] text-white text-sm font-semibold">
+      <div className="max-w-2xl mx-auto px-6 py-20 text-center space-y-4">
+        <h1 className="font-heritage text-2xl font-semibold text-[#13462E]">Tidak Ada Produk untuk Di-checkout</h1>
+        <Link to="/products" className="inline-block px-5 py-2.5 rounded-sm bg-[#C9A24D] border border-[#C9A24D] text-[#191C1E] text-sm font-semibold">
           Kembali ke Katalog
         </Link>
       </div>
@@ -137,19 +137,18 @@ export function CheckoutPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-      <div className="mb-8">
-        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C5A15B]">Guest Checkout</span>
-        <h1 className="font-heritage text-3xl font-bold text-[#123B2A] mt-1">
+    <div className="max-w-[1280px] mx-auto px-6 lg:px-12 py-10">
+      <div className="border-b border-[#E5E7EB] pb-4 mb-8">
+        <span className="text-xs font-semibold uppercase tracking-widest text-[#13462E]">Guest Checkout</span>
+        <h1 className="font-heritage text-3xl font-semibold text-[#13462E] mt-1">
           Selesaikan Pesanan Tanpa Akun
         </h1>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-7 space-y-6">
-          {/* Customer Identity */}
-          <div className="bg-white rounded-2xl border border-[#123B2A]/10 p-5 sm:p-6 space-y-4 shadow-xs">
-            <h2 className="font-heritage text-xl font-bold text-[#123B2A]">Data Pembeli</h2>
+          <div className="bg-white rounded-sm border border-[#E5E7EB] p-6 space-y-4">
+            <h2 className="font-heritage text-xl font-semibold text-[#13462E]">Data Pembeli</h2>
 
             <div>
               <label className="block text-xs font-semibold mb-1.5">Nama Lengkap *</label>
@@ -157,9 +156,9 @@ export function CheckoutPage() {
                 type="text"
                 {...register('name')}
                 placeholder="Nama lengkap penerima"
-                className="w-full rounded-xl border border-[#123B2A]/20 px-4 py-2.5 text-sm focus:outline-none focus:border-[#123B2A]"
+                className="w-full rounded-sm border border-[#E5E7EB] px-4 py-2.5 text-sm focus:outline-none focus:border-[#13462E]"
               />
-              {errors.name && <p className="text-xs text-rose-600 mt-1">{errors.name.message}</p>}
+              {errors.name && <p className="text-xs text-[#BA1A1A] mt-1">{errors.name.message}</p>}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -169,9 +168,9 @@ export function CheckoutPage() {
                   type="tel"
                   {...register('phone')}
                   placeholder="081234567890"
-                  className="w-full rounded-xl border border-[#123B2A]/20 px-4 py-2.5 text-sm focus:outline-none focus:border-[#123B2A]"
+                  className="w-full rounded-sm border border-[#E5E7EB] px-4 py-2.5 text-sm focus:outline-none focus:border-[#13462E]"
                 />
-                {errors.phone && <p className="text-xs text-rose-600 mt-1">{errors.phone.message}</p>}
+                {errors.phone && <p className="text-xs text-[#BA1A1A] mt-1">{errors.phone.message}</p>}
               </div>
 
               <div>
@@ -180,45 +179,44 @@ export function CheckoutPage() {
                   type="email"
                   {...register('email')}
                   placeholder="email@contoh.com"
-                  className="w-full rounded-xl border border-[#123B2A]/20 px-4 py-2.5 text-sm focus:outline-none focus:border-[#123B2A]"
+                  className="w-full rounded-sm border border-[#E5E7EB] px-4 py-2.5 text-sm focus:outline-none focus:border-[#13462E]"
                 />
-                {errors.email && <p className="text-xs text-rose-600 mt-1">{errors.email.message}</p>}
+                {errors.email && <p className="text-xs text-[#BA1A1A] mt-1">{errors.email.message}</p>}
               </div>
             </div>
           </div>
 
-          {/* Fulfillment */}
-          <div className="bg-white rounded-2xl border border-[#123B2A]/10 p-5 sm:p-6 space-y-4 shadow-xs">
-            <h2 className="font-heritage text-xl font-bold text-[#123B2A]">Metode Pengambilan</h2>
+          <div className="bg-white rounded-sm border border-[#E5E7EB] p-6 space-y-4">
+            <h2 className="font-heritage text-xl font-semibold text-[#13462E]">Metode Pengambilan</h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label
-                className={`rounded-xl border-2 p-4 cursor-pointer flex items-start gap-3 transition-all ${
-                  fulfillmentMethod === 'pickup' ? 'border-[#123B2A] bg-[#F8F6EF]' : 'border-[#123B2A]/15'
+                className={`rounded-sm border p-4 cursor-pointer flex items-start gap-3 transition-all ${
+                  fulfillmentMethod === 'pickup' ? 'border-[#13462E] bg-[#EBF3EA]/40' : 'border-[#E5E7EB]'
                 }`}
               >
-                <input type="radio" value="pickup" {...register('fulfillment_method')} className="mt-1 accent-[#123B2A]" />
+                <input type="radio" value="pickup" {...register('fulfillment_method')} className="mt-1 accent-[#13462E]" />
                 <div>
-                  <div className="font-semibold text-sm text-[#123B2A] flex items-center gap-1.5">
-                    <MapPin className="w-4 h-4 text-[#C5A15B]" /> Ambil di Lokasi
+                  <div className="font-semibold text-sm text-[#13462E] flex items-center gap-1.5">
+                    <MapPin className="w-4 h-4 text-[#C9A24D]" /> Ambil di Lokasi
                   </div>
-                  <p className="text-xs text-[#252925]/70 mt-1">
+                  <p className="text-xs text-[#5C5F60] mt-1">
                     {config?.pickup_location_info || 'Stand Resmi PP. Panyeppen (Gratis Ongkir)'}
                   </p>
                 </div>
               </label>
 
               <label
-                className={`rounded-xl border-2 p-4 cursor-pointer flex items-start gap-3 transition-all ${
-                  fulfillmentMethod === 'shipping' ? 'border-[#123B2A] bg-[#F8F6EF]' : 'border-[#123B2A]/15'
+                className={`rounded-sm border p-4 cursor-pointer flex items-start gap-3 transition-all ${
+                  fulfillmentMethod === 'shipping' ? 'border-[#13462E] bg-[#EBF3EA]/40' : 'border-[#E5E7EB]'
                 }`}
               >
-                <input type="radio" value="shipping" {...register('fulfillment_method')} className="mt-1 accent-[#123B2A]" />
+                <input type="radio" value="shipping" {...register('fulfillment_method')} className="mt-1 accent-[#13462E]" />
                 <div>
-                  <div className="font-semibold text-sm text-[#123B2A] flex items-center gap-1.5">
-                    <Truck className="w-4 h-4 text-[#C5A15B]" /> Kirim Ekspedisi
+                  <div className="font-semibold text-sm text-[#13462E] flex items-center gap-1.5">
+                    <Truck className="w-4 h-4 text-[#C9A24D]" /> Kirim Ekspedisi
                   </div>
-                  <p className="text-xs text-[#252925]/70 mt-1">
+                  <p className="text-xs text-[#5C5F60] mt-1 tabular-nums">
                     Tarif flat {formatRupiah(config?.shipping_flat_rate || 25000)} ke seluruh Indonesia
                   </p>
                 </div>
@@ -232,10 +230,10 @@ export function CheckoutPage() {
                   rows={3}
                   {...register('shipping_address')}
                   placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota/kabupaten, provinsi, kode pos"
-                  className="w-full rounded-xl border border-[#123B2A]/20 px-4 py-2.5 text-sm focus:outline-none focus:border-[#123B2A]"
+                  className="w-full rounded-sm border border-[#E5E7EB] px-4 py-2.5 text-sm focus:outline-none focus:border-[#13462E]"
                 />
                 {errors.shipping_address && (
-                  <p className="text-xs text-rose-600 mt-1">{errors.shipping_address.message}</p>
+                  <p className="text-xs text-[#BA1A1A] mt-1">{errors.shipping_address.message}</p>
                 )}
               </div>
             )}
@@ -246,57 +244,54 @@ export function CheckoutPage() {
                 type="text"
                 {...register('notes')}
                 placeholder="Catatan untuk panitia..."
-                className="w-full rounded-xl border border-[#123B2A]/20 px-4 py-2.5 text-sm focus:outline-none focus:border-[#123B2A]"
+                className="w-full rounded-sm border border-[#E5E7EB] px-4 py-2.5 text-sm focus:outline-none focus:border-[#13462E]"
               />
             </div>
           </div>
 
-          {/* Payment Method */}
-          <div className="bg-white rounded-2xl border border-[#123B2A]/10 p-5 sm:p-6 space-y-4 shadow-xs">
-            <h2 className="font-heritage text-xl font-bold text-[#123B2A]">Metode Pembayaran</h2>
+          <div className="bg-white rounded-sm border border-[#E5E7EB] p-6 space-y-4">
+            <h2 className="font-heritage text-xl font-semibold text-[#13462E]">Metode Pembayaran</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label className="rounded-xl border border-[#123B2A]/20 p-4 cursor-pointer flex items-center gap-3">
-                <input type="radio" value="bank_transfer" {...register('payment_method')} className="accent-[#123B2A]" />
+              <label className="rounded-sm border border-[#E5E7EB] p-4 cursor-pointer flex items-center gap-3">
+                <input type="radio" value="bank_transfer" {...register('payment_method')} className="accent-[#13462E]" />
                 <div>
-                  <div className="font-semibold text-sm text-[#123B2A]">Transfer Bank Manual</div>
-                  <div className="text-xs text-[#252925]/65">BSI / Bank Mandiri Panitia</div>
+                  <div className="font-semibold text-sm text-[#13462E]">Transfer Bank Manual</div>
+                  <div className="text-xs text-[#5C5F60]">BSI / Bank Mandiri Panitia</div>
                 </div>
               </label>
-              <label className="rounded-xl border border-[#123B2A]/20 p-4 cursor-pointer flex items-center gap-3">
-                <input type="radio" value="qris" {...register('payment_method')} className="accent-[#123B2A]" />
+              <label className="rounded-sm border border-[#E5E7EB] p-4 cursor-pointer flex items-center gap-3">
+                <input type="radio" value="qris" {...register('payment_method')} className="accent-[#13462E]" />
                 <div>
-                  <div className="font-semibold text-sm text-[#123B2A]">QRIS Manual</div>
-                  <div className="text-xs text-[#252925]/65">Scan QRIS &amp; unggah bukti</div>
+                  <div className="font-semibold text-sm text-[#13462E]">QRIS Manual</div>
+                  <div className="text-xs text-[#5C5F60]">Scan QRIS &amp; unggah bukti</div>
                 </div>
               </label>
             </div>
           </div>
         </div>
 
-        {/* Summary */}
         <div className="lg:col-span-5">
-          <div className="bg-white rounded-2xl border border-[#123B2A]/15 p-6 space-y-5 sticky top-24 shadow-xs">
-            <h2 className="font-heritage text-xl font-bold text-[#123B2A]">Ringkasan Pesanan</h2>
+          <div className="bg-[#F4F5F7] rounded-sm border border-[#E5E7EB] p-6 space-y-5 sticky top-24">
+            <h2 className="font-heritage text-xl font-semibold text-[#13462E]">Ringkasan Pesanan</h2>
 
-            <div className="divide-y divide-[#123B2A]/10 max-h-64 overflow-y-auto pr-1">
+            <div className="divide-y divide-[#E5E7EB] max-h-64 overflow-y-auto pr-1">
               {items.map((item) => (
                 <div key={item.key} className="py-3 flex justify-between gap-3 text-sm">
                   <div>
-                    <div className="font-medium text-[#252925]">{item.name}</div>
-                    {item.variant_label && <div className="text-xs text-[#252925]/60">{item.variant_label}</div>}
-                    <div className="text-xs text-[#252925]/60">{item.quantity} × {formatRupiah(item.price)}</div>
+                    <div className="font-semibold text-[#191C1E]">{item.name}</div>
+                    {item.variant_label && <div className="text-xs text-[#5C5F60]">{item.variant_label}</div>}
+                    <div className="text-xs text-[#5C5F60] tabular-nums">{item.quantity} × {formatRupiah(item.price)}</div>
                   </div>
-                  <div className="font-semibold text-[#123B2A] shrink-0">
+                  <div className="font-semibold text-[#13462E] shrink-0 tabular-nums">
                     {formatRupiah(item.price * item.quantity)}
                   </div>
                 </div>
               ))}
             </div>
 
-            {/* Coupon */}
-            <div className="pt-2 border-t border-[#123B2A]/10">
+            <div className="pt-3 border-t border-[#E5E7EB]">
               <label className="block text-xs font-semibold mb-1.5 flex items-center gap-1.5">
-                <Tag className="w-3.5 h-3.5 text-[#C5A15B]" /> Kode Voucher
+                <Tag className="w-3.5 h-3.5 text-[#13462E]" /> Kode Voucher
               </label>
               <div className="flex gap-2">
                 <input
@@ -304,56 +299,56 @@ export function CheckoutPage() {
                   value={couponInput}
                   onChange={(e) => setCouponInput(e.target.value)}
                   placeholder="Contoh: MILAD2ABAD"
-                  className="flex-1 rounded-xl border border-[#123B2A]/20 px-3 py-2 text-sm uppercase focus:outline-none focus:border-[#123B2A]"
+                  className="flex-1 rounded-sm border border-[#E5E7EB] bg-white px-3 py-2 text-sm uppercase focus:outline-none focus:border-[#13462E]"
                 />
                 <button
                   type="button"
                   onClick={handleApplyCoupon}
                   disabled={validatingCoupon}
-                  className="px-4 py-2 rounded-xl bg-[#F8F6EF] border border-[#123B2A]/25 text-xs font-semibold text-[#123B2A] hover:bg-[#123B2A] hover:text-white transition-colors"
+                  className="px-4 py-2 rounded-sm bg-white border border-[#E5E7EB] text-xs font-semibold text-[#191C1E] hover:border-[#13462E] hover:text-[#13462E] transition-colors"
                 >
                   {validatingCoupon ? '...' : 'Terapkan'}
                 </button>
               </div>
               {appliedCoupon && (
-                <p className="text-xs text-emerald-700 mt-1.5 font-medium">
+                <p className="text-xs text-[#1E5037] mt-1.5 font-semibold tabular-nums">
                   Voucher {appliedCoupon.code} aktif — hemat {formatRupiah(appliedCoupon.discount_amount)}
                 </p>
               )}
             </div>
 
-            <div className="space-y-2 text-sm border-t border-[#123B2A]/10 pt-4">
+            <div className="space-y-2 text-sm border-t border-[#E5E7EB] pt-4">
               <div className="flex justify-between">
-                <span className="text-[#252925]/70">Subtotal</span>
-                <span>{formatRupiah(subtotal)}</span>
+                <span className="text-[#5C5F60]">Subtotal</span>
+                <span className="tabular-nums">{formatRupiah(subtotal)}</span>
               </div>
               {discountTotal > 0 && (
-                <div className="flex justify-between text-emerald-700">
+                <div className="flex justify-between text-[#1E5037]">
                   <span>Diskon Voucher</span>
-                  <span>- {formatRupiah(discountTotal)}</span>
+                  <span className="tabular-nums">- {formatRupiah(discountTotal)}</span>
                 </div>
               )}
               <div className="flex justify-between">
-                <span className="text-[#252925]/70">Ongkos Kirim</span>
-                <span>{shippingCost > 0 ? formatRupiah(shippingCost) : 'Gratis'}</span>
+                <span className="text-[#5C5F60]">Ongkos Kirim</span>
+                <span className="tabular-nums">{shippingCost > 0 ? formatRupiah(shippingCost) : 'Gratis'}</span>
               </div>
-              <div className="flex justify-between text-lg font-bold text-[#123B2A] border-t border-[#123B2A]/10 pt-3">
+              <div className="flex justify-between text-lg font-semibold text-[#13462E] border-t border-[#E5E7EB] pt-3">
                 <span>Total Tagihan</span>
-                <span>{formatRupiah(grandTotal)}</span>
+                <span className="tabular-nums">{formatRupiah(grandTotal)}</span>
               </div>
             </div>
 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-[#123B2A] text-[#F8F6EF] font-semibold text-sm hover:bg-[#1B513B] disabled:opacity-50 transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-sm bg-[#C9A24D] border border-[#C9A24D] text-[#191C1E] font-semibold text-sm hover:bg-[#FFEFD4] disabled:opacity-50 transition-colors"
             >
-              <Lock className="w-4 h-4 text-[#C5A15B]" />
+              <Lock className="w-4 h-4" />
               <span>{isSubmitting ? 'Membuat Pesanan...' : 'Buat Pesanan Sekarang'}</span>
             </button>
 
-            <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#252925]/60">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#123B2A]" />
+            <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#5C5F60]">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#13462E]" />
               <span>Harga &amp; ketersediaan stok diverifikasi otomatis oleh server.</span>
             </div>
           </div>

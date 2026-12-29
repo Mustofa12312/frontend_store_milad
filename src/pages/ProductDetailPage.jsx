@@ -21,14 +21,14 @@ export function ProductDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 animate-pulse">
+      <div className="max-w-[1280px] mx-auto px-6 lg:px-12 py-12 animate-pulse">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-          <div className="aspect-square rounded-3xl bg-[#123B2A]/10" />
+          <div className="aspect-square rounded-sm bg-[#F4F5F7] border border-[#E5E7EB]" />
           <div className="space-y-4">
-            <div className="h-6 bg-[#123B2A]/10 rounded w-1/3" />
-            <div className="h-10 bg-[#123B2A]/15 rounded w-3/4" />
-            <div className="h-8 bg-[#C5A15B]/20 rounded w-1/2" />
-            <div className="h-32 bg-[#123B2A]/10 rounded" />
+            <div className="h-5 bg-[#F4F5F7] rounded-sm w-1/3" />
+            <div className="h-10 bg-[#F4F5F7] rounded-sm w-3/4" />
+            <div className="h-8 bg-[#EFEFEF] rounded-sm w-1/2" />
+            <div className="h-32 bg-[#F4F5F7] rounded-sm" />
           </div>
         </div>
       </div>
@@ -37,9 +37,9 @@ export function ProductDetailPage() {
 
   if (isError || !product) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
-        <h1 className="font-heritage text-2xl font-bold text-[#123B2A]">Produk Tidak Ditemukan</h1>
-        <Link to="/products" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#123B2A] text-white text-sm font-semibold">
+      <div className="max-w-3xl mx-auto px-6 py-16 text-center space-y-4">
+        <h1 className="font-heritage text-2xl font-semibold text-[#13462E]">Produk Tidak Ditemukan</h1>
+        <Link to="/products" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-[#13462E] text-white text-sm font-semibold">
           <ArrowLeft className="w-4 h-4" /> Kembali ke Katalog
         </Link>
       </div>
@@ -73,15 +73,15 @@ export function ProductDetailPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-      <div className="mb-6 flex items-center gap-2 text-xs text-[#252925]/70">
-        <Link to="/" className="hover:text-[#123B2A]">Beranda</Link>
+    <div className="max-w-[1280px] mx-auto px-6 lg:px-12 py-10">
+      <div className="mb-8 flex items-center gap-2 text-xs text-[#5C5F60]">
+        <Link to="/" className="hover:text-[#13462E]">Beranda</Link>
         <span>/</span>
-        <Link to="/products" className="hover:text-[#123B2A]">Katalog</Link>
+        <Link to="/products" className="hover:text-[#13462E]">Katalog</Link>
         {product.category && (
           <>
             <span>/</span>
-            <Link to={`/products?category=${product.category.slug}`} className="hover:text-[#123B2A]">
+            <Link to={`/products?category=${product.category.slug}`} className="hover:text-[#13462E]">
               {product.category.name}
             </Link>
           </>
@@ -90,11 +90,11 @@ export function ProductDetailPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
         <div className="lg:col-span-6 space-y-4">
-          <div className="aspect-square rounded-3xl overflow-hidden bg-white border border-[#123B2A]/10 shadow-xs">
+          <div className="aspect-square rounded-sm overflow-hidden bg-[#F6F6F6] border border-[#E5E7EB] p-6">
             <img
               src={images[safeSelectedImage]?.url || product.primary_image_url}
               alt={product.name}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover rounded-sm"
             />
           </div>
           {images.length > 1 && (
@@ -104,11 +104,11 @@ export function ProductDetailPage() {
                   key={img.id || idx}
                   type="button"
                   onClick={() => setSelectedImage(idx)}
-                  className={`aspect-square rounded-xl overflow-hidden border-2 transition-all ${
-                    safeSelectedImage === idx ? 'border-[#123B2A]' : 'border-transparent opacity-70 hover:opacity-100'
+                  className={`aspect-square rounded-sm overflow-hidden bg-[#F6F6F6] border p-1 transition-all ${
+                    safeSelectedImage === idx ? 'border-[#13462E]' : 'border-[#E5E7EB] opacity-70 hover:opacity-100'
                   }`}
                 >
-                  <img src={img.url} alt={`${product.name} ${idx + 1}`} className="w-full h-full object-cover" />
+                  <img src={img.url} alt={`${product.name} ${idx + 1}`} className="w-full h-full object-cover rounded-sm" />
                 </button>
               ))}
             </div>
@@ -117,44 +117,44 @@ export function ProductDetailPage() {
 
         <div className="lg:col-span-6 space-y-6">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#C5A15B]">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#13462E]">
               <span>{product.category?.name}</span>
-              <span>•</span>
-              <span>SKU: {activeVariant?.sku || product.sku}</span>
+              <span>·</span>
+              <span className="text-[#5C5F60]">SKU: {activeVariant?.sku || product.sku}</span>
             </div>
-            <h1 className="font-heritage text-2xl sm:text-4xl font-bold text-[#123B2A] mt-2 leading-tight">
+            <h1 className="font-heritage text-3xl sm:text-4xl font-semibold text-[#13462E] mt-2 leading-tight">
               {product.name}
             </h1>
           </div>
 
           <div className="flex items-baseline gap-3">
-            <span className="text-3xl font-bold text-[#123B2A]">{formatRupiah(displayPrice)}</span>
+            <span className="text-3xl font-semibold text-[#13462E] tabular-nums">{formatRupiah(displayPrice)}</span>
             {hasDiscount && (
-              <span className="text-base text-[#252925]/45 line-through">{formatRupiah(product.price)}</span>
+              <span className="text-base text-[#5C5F60]/70 line-through tabular-nums">{formatRupiah(product.price)}</span>
             )}
           </div>
 
-          <div className="flex flex-wrap gap-4 text-xs text-[#252925]/75 bg-white rounded-xl p-3.5 border border-[#123B2A]/10">
+          <div className="flex flex-wrap gap-4 text-xs text-[#5C5F60] bg-[#F4F5F7] rounded-sm p-4 border border-[#E5E7EB]">
             <div>
-              Stok tersedia: <strong className={availableStock > 0 ? 'text-[#123B2A]' : 'text-rose-600'}>{availableStock} pcs</strong>
+              Stok tersedia: <strong className={availableStock > 0 ? 'text-[#13462E]' : 'text-[#BA1A1A]'}>{availableStock} pcs</strong>
             </div>
-            <div>•</div>
-            <div>Terjual: <strong>{product.sold_count} pcs</strong></div>
+            <div>·</div>
+            <div className="tabular-nums">Terjual: <strong className="text-[#191C1E]">{product.sold_count} pcs</strong></div>
             {product.weight && (
               <>
-                <div>•</div>
-                <div>Berat: <strong>{product.weight}g</strong></div>
+                <div>·</div>
+                <div className="tabular-nums">Berat: <strong className="text-[#191C1E]">{product.weight}g</strong></div>
               </>
             )}
           </div>
 
-          <p className="text-sm sm:text-base text-[#252925]/85 leading-relaxed whitespace-pre-line">
+          <p className="text-sm sm:text-base text-[#5C5F60] leading-relaxed whitespace-pre-line">
             {product.description}
           </p>
 
           {variants.length > 0 && (
             <div className="space-y-2.5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#252925]/80">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#191C1E]">
                 Pilih {variants[0].variant_name}
               </div>
               <div className="flex flex-wrap gap-2.5">
@@ -170,16 +170,16 @@ export function ProductDetailPage() {
                         setSelectedVariantId(variant.id);
                         setQuantity(1);
                       }}
-                      className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition-all ${
+                      className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-sm border text-xs sm:text-sm font-semibold transition-all ${
                         isSelected
-                          ? 'bg-[#123B2A] text-white border-[#123B2A]'
-                          : 'bg-white text-[#252925] border-[#123B2A]/20 hover:border-[#123B2A]'
+                          ? 'bg-[#13462E] text-white border-[#13462E]'
+                          : 'bg-white text-[#191C1E] border-[#E5E7EB] hover:border-[#13462E]'
                       } disabled:opacity-40 disabled:cursor-not-allowed`}
                     >
-                      {isSelected && <Check className="w-3.5 h-3.5 text-[#C5A15B]" />}
+                      {isSelected && <Check className="w-3.5 h-3.5 text-[#C9A24D]" />}
                       <span>{variant.variant_value}</span>
                       {variant.price_adjustment !== 0 && (
-                        <span className="opacity-75">
+                        <span className="opacity-75 tabular-nums">
                           ({variant.price_adjustment > 0 ? '+' : ''}{formatRupiah(variant.price_adjustment)})
                         </span>
                       )}
@@ -190,23 +190,23 @@ export function ProductDetailPage() {
             </div>
           )}
 
-          <div className="space-y-4 pt-2">
-            <div className="flex items-center gap-4">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#252925]/80">Jumlah</span>
-              <div className="inline-flex items-center rounded-xl bg-white border border-[#123B2A]/20">
+          <div className="space-y-4 pt-2 border-t border-[#E5E7EB]">
+            <div className="flex items-center gap-4 pt-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#191C1E]">Jumlah</span>
+              <div className="inline-flex items-center rounded-sm bg-white border border-[#E5E7EB]">
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="p-2.5 hover:bg-[#F8F6EF] rounded-l-xl"
+                  className="p-2.5 hover:bg-[#F4F5F7]"
                   aria-label="Kurangi jumlah"
                 >
                   <Minus className="w-4 h-4" />
                 </button>
-                <span className="w-12 text-center font-semibold text-sm">{safeQuantity}</span>
+                <span className="w-12 text-center font-semibold text-sm tabular-nums">{safeQuantity}</span>
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.min(Math.max(1, availableStock), q + 1))}
-                  className="p-2.5 hover:bg-[#F8F6EF] rounded-r-xl"
+                  className="p-2.5 hover:bg-[#F4F5F7]"
                   aria-label="Tambah jumlah"
                 >
                   <Plus className="w-4 h-4" />
@@ -219,7 +219,7 @@ export function ProductDetailPage() {
                 type="button"
                 disabled={availableStock <= 0}
                 onClick={() => handleAdd(false)}
-                className="inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-white border-2 border-[#123B2A] text-[#123B2A] font-semibold text-sm hover:bg-[#123B2A] hover:text-white disabled:opacity-40 transition-colors"
+                className="inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-sm bg-white border border-[#13462E] text-[#13462E] font-semibold text-sm hover:bg-[#EBF3EA] disabled:opacity-40 transition-colors"
               >
                 <ShoppingBag className="w-4 h-4" />
                 <span>Tambah ke Keranjang</span>
@@ -228,9 +228,9 @@ export function ProductDetailPage() {
                 type="button"
                 disabled={availableStock <= 0}
                 onClick={() => handleAdd(true)}
-                className="inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-[#123B2A] text-[#F8F6EF] font-semibold text-sm hover:bg-[#1B513B] disabled:opacity-40 transition-colors"
+                className="inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-sm bg-[#C9A24D] border border-[#C9A24D] text-[#191C1E] font-semibold text-sm hover:bg-[#FFEFD4] disabled:opacity-40 transition-colors"
               >
-                <Zap className="w-4 h-4 text-[#C5A15B]" />
+                <Zap className="w-4 h-4" />
                 <span>Beli Sekarang</span>
               </button>
             </div>

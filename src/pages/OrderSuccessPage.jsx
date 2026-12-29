@@ -37,12 +37,12 @@ export function OrderSuccessPage() {
 
   if (!order) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-16 text-center space-y-4">
-        <h1 className="font-heritage text-2xl font-bold text-[#123B2A]">Data Pesanan Tidak Ditemukan</h1>
-        <p className="text-sm text-[#252925]/70">Silakan lacak pesanan Anda menggunakan nomor pesanan dan nomor WhatsApp.</p>
+      <div className="max-w-2xl mx-auto px-6 py-20 text-center space-y-4">
+        <h1 className="font-heritage text-2xl font-semibold text-[#13462E]">Data Pesanan Tidak Ditemukan</h1>
+        <p className="text-sm text-[#5C5F60]">Silakan lacak pesanan Anda menggunakan nomor pesanan dan nomor WhatsApp.</p>
         <Link
           to="/tracking"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#123B2A] text-white text-sm font-semibold"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-[#C9A24D] border border-[#C9A24D] text-[#191C1E] text-sm font-semibold"
         >
           <Search className="w-4 h-4" /> Lacak Pesanan
         </Link>
@@ -51,21 +51,21 @@ export function OrderSuccessPage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
-      <div className="bg-white rounded-3xl border border-[#C5A15B]/50 p-6 sm:p-8 text-center space-y-4 shadow-xs">
-        <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
-          <CheckCircle2 className="w-8 h-8" />
+    <div className="max-w-5xl mx-auto px-6 lg:px-12 py-10 space-y-8">
+      <div className="bg-[#ECEFF4] rounded-sm border border-[#E5E7EB] p-6 sm:p-8 text-center space-y-4">
+        <div className="w-12 h-12 rounded-sm bg-[#EBF3EA] border border-[#13462E]/20 text-[#13462E] flex items-center justify-center mx-auto">
+          <CheckCircle2 className="w-7 h-7" />
         </div>
-        <h1 className="font-heritage text-2xl sm:text-3xl font-bold text-[#123B2A]">
+        <h1 className="font-heritage text-2xl sm:text-3xl font-semibold text-[#13462E]">
           Pesanan Berhasil Dibuat!
         </h1>
-        <p className="text-sm text-[#252925]/75">
+        <p className="text-sm text-[#5C5F60]">
           Simpan nomor pesanan Anda di bawah ini untuk melacak status atau mengunduh invoice.
         </p>
 
-        <div className="inline-block px-6 py-3 rounded-2xl bg-[#F8F6EF] border border-[#C5A15B]">
-          <div className="text-[11px] uppercase tracking-widest text-[#252925]/60">Nomor Pesanan</div>
-          <div className="font-mono text-2xl font-bold text-[#123B2A]">{order.order_number}</div>
+        <div className="inline-block px-6 py-3 rounded-sm bg-white border border-[#E5E7EB]">
+          <div className="text-[11px] uppercase tracking-widest text-[#5C5F60]">Nomor Pesanan</div>
+          <div className="font-mono text-2xl font-semibold text-[#13462E] tabular-nums">{order.order_number}</div>
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -74,7 +74,7 @@ export function OrderSuccessPage() {
         </div>
 
         {order.expires_at && (
-          <p className="text-xs text-amber-800 bg-amber-50 inline-block px-3 py-1.5 rounded-lg">
+          <p className="text-xs text-[#937121] bg-[#FFEFD4] border border-[#C9A24D]/40 inline-block px-3 py-1.5 rounded-sm">
             Selesaikan pembayaran sebelum: <strong>{formatDateTimeWIB(order.expires_at)}</strong>
           </p>
         )}
@@ -85,7 +85,7 @@ export function OrderSuccessPage() {
               href={storeApi.getInvoiceUrl(order.order_number, phone)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F8F6EF] border border-[#123B2A]/20 text-[#123B2A] text-sm font-semibold hover:bg-[#123B2A] hover:text-white transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-white border border-[#E5E7EB] text-[#191C1E] text-sm font-semibold hover:border-[#13462E] hover:text-[#13462E] transition-colors"
             >
               <Download className="w-4 h-4" />
               <span>Unduh Invoice PDF</span>
@@ -93,7 +93,7 @@ export function OrderSuccessPage() {
           )}
           <Link
             to={`/tracking?order=${encodeURIComponent(order.order_number)}&phone=${encodeURIComponent(phone)}`}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#123B2A] text-white text-sm font-semibold hover:bg-[#1B513B]"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-[#C9A24D] border border-[#C9A24D] text-[#191C1E] text-sm font-semibold hover:bg-[#FFEFD4]"
           >
             <Search className="w-4 h-4" />
             <span>Halaman Lacak Pesanan</span>
@@ -101,25 +101,24 @@ export function OrderSuccessPage() {
         </div>
       </div>
 
-      {/* Ringkasan Item */}
-      <div className="bg-white rounded-2xl border border-[#123B2A]/10 p-5 sm:p-6 space-y-4">
-        <h2 className="font-heritage text-lg font-bold text-[#123B2A]">Ringkasan Pembelian</h2>
-        <div className="divide-y divide-[#123B2A]/10">
+      <div className="bg-white rounded-sm border border-[#E5E7EB] p-6 space-y-4">
+        <h2 className="font-heritage text-xl font-semibold text-[#13462E]">Ringkasan Pembelian</h2>
+        <div className="divide-y divide-[#E5E7EB]">
           {(order.items || []).map((item) => (
             <div key={item.id} className="py-3 flex justify-between text-sm">
               <div>
-                <div className="font-semibold text-[#252925]">{item.product_name}</div>
-                <div className="text-xs text-[#252925]/60">
+                <div className="font-semibold text-[#191C1E]">{item.product_name}</div>
+                <div className="text-xs text-[#5C5F60] tabular-nums">
                   {item.quantity} × {formatRupiah(item.price)}
                 </div>
               </div>
-              <div className="font-semibold text-[#123B2A]">{formatRupiah(item.subtotal)}</div>
+              <div className="font-semibold text-[#13462E] tabular-nums">{formatRupiah(item.subtotal)}</div>
             </div>
           ))}
         </div>
-        <div className="border-t border-[#123B2A]/10 pt-3 flex justify-between font-bold text-base text-[#123B2A]">
+        <div className="border-t border-[#E5E7EB] pt-3 flex justify-between font-semibold text-base text-[#13462E]">
           <span>Total Pembayaran</span>
-          <span>{formatRupiah(order.grand_total)}</span>
+          <span className="tabular-nums">{formatRupiah(order.grand_total)}</span>
         </div>
       </div>
 

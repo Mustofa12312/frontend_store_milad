@@ -1,13 +1,13 @@
 export function LoadingGrid({ count = 4 }) {
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
       {Array.from({ length: count }).map((_, idx) => (
-        <div key={idx} className="bg-white rounded-2xl border border-[#123B2A]/10 overflow-hidden animate-pulse">
-          <div className="aspect-square bg-[#123B2A]/10" />
-          <div className="p-4 space-y-2.5">
-            <div className="h-3 bg-[#123B2A]/10 rounded w-1/3" />
-            <div className="h-4 bg-[#123B2A]/15 rounded w-4/5" />
-            <div className="h-4 bg-[#C5A15B]/25 rounded w-1/2" />
+        <div key={idx} className="bg-white space-y-3 animate-pulse">
+          <div className="aspect-square bg-[#F6F6F6] border border-[#E5E7EB] rounded-sm" />
+          <div className="space-y-2">
+            <div className="h-4 bg-[#F4F5F7] rounded-sm w-4/5" />
+            <div className="h-3 bg-[#F4F5F7] rounded-sm w-1/2" />
+            <div className="h-4 bg-[#EFEFEF] rounded-sm w-1/3" />
           </div>
         </div>
       ))}

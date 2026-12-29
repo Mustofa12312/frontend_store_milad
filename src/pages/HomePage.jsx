@@ -1,273 +1,410 @@
-import { ArrowRight, Award, CheckCircle2, Copy, ShieldCheck, Sparkles, Truck } from 'lucide-react';
+import { ArrowRight, MessageSquare, ShieldCheck, Store } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { toast } from 'sonner';
 import { LoadingGrid } from '../components/common/LoadingGrid';
 import { ProductCard } from '../components/product/ProductCard';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useBestSellers, useCategories, useFeaturedProducts, useProducts } from '../hooks/useStoreQueries';
 
+const FALLBACK_HERO_IMG = '/storage/products/koko-heritage-milad-2-abad-1.svg';
+
 export function HomePage() {
   useDocumentTitle(
     'Beranda',
-    'Toko suvenir resmi Milad 2 Abad Pondok Pesantren Panyeppen. Belanja mudah tanpa akun untuk alumni, santri, dan masyarakat umum.'
+    'Suvenir resmi Pondok Pesantren Miftahul Ulum Panyeppen dalam peringatan dua abad pengabdian ilmu. Pesan langsung via WhatsApp tanpa perlu membuat akun.'
   );
 
-  const { data: categories, isLoading: loadingCats } = useCategories();
-  const { data: featured, isLoading: loadingFeatured } = useFeaturedProducts();
-  const { data: bestSellers, isLoading: loadingBest } = useBestSellers();
-  const { data: latestResp, isLoading: loadingLatest } = useProducts({ sort: 'latest', per_page: 4 });
+  const [heroIndex, setHeroIndex] = useState(0);
+  const [activeTab, setActiveTab] = useState('terbaru');
 
-  const copyVoucher = async (code) => {
-    await navigator.clipboard.writeText(code);
-    toast.success(`Kode voucher ${code} disalin!`);
-  };
+  const { data: categories, isLoading: loadingCats } = useCategories();
+  const { data: featured } = useFeaturedProducts();
+  const { data: bestSellers, isLoading: loadingBest } = useBestSellers();
+  const { data: latestResp, isLoading: loadingLatest } = useProducts({ sort: 'latest', per_page: 8 });
+  const { data: bundlingResp, isLoading: loadingBundling } = useProducts({ category: 'paket-bundling', per_page: 4 });
+
+  const heroSlides = (() => {
+    const items = (featured || []).slice(0, 3);
+    if (items.length === 0) {
+      return [
+        { num: '01', img: FALLBACK_HERO_IMG, alt: 'Koleksi resmi Milad 2 Abad Panyeppen', slug: '' },
+        { num: '02', img: '/storage/products/buku-sejarah-2-abad-panyeppen-1.svg', alt: 'Buku Sejarah 2 Abad Panyeppen', slug: '' },
+        { num: '03', img: '/storage/products/hampers-eksklusif-alumni-milad-2-abad-1.svg', alt: 'Hampers Eksklusif Alumni', slug: '' },
+      ];
+    }
+    return items.map((item, idx) => ({
+      num: String(idx + 1).padStart(2, '0'),
+      img: item.primary_image_url || FALLBACK_HERO_IMG,
+      alt: item.name,
+      slug: item.slug,
+    }));
+  })();
+
+  const activeSlide = heroSlides[heroIndex % heroSlides.length] || heroSlides[0];
+
+  const displayedProducts = (() => {
+    if (activeTab === 'terlaris') {
+      return (bestSellers || []).slice(0, 4);
+    }
+    if (activeTab === 'paket') {
+      const discounted = (latestResp?.data || []).filter((p) => p.discount_price && p.discount_price < p.price);
+      const bundleItems = bundlingResp?.data || [];
+      const merged = [...bundleItems, ...discounted].filter(
+        (item, idx, arr) => arr.findIndex((x) => x.id === item.id) === idx
+      );
+      return merged.slice(0, 4);
+    }
+    return (latestResp?.data || []).slice(0, 4);
+  })();
+
+  const isProductsLoading =
+    (activeTab === 'terbaru' && loadingLatest) ||
+    (activeTab === 'terlaris' && loadingBest) ||
+    (activeTab === 'paket' && (loadingBundling || loadingLatest));
+
+  const busanaCat = (categories || []).find((c) => c.slug === 'busana-peci');
+  const bundlingCat = (categories || []).find((c) => c.slug === 'paket-bundling');
 
   return (
-    <div>
-      {/* Hero Banner */}
-      <section className="heritage-pattern text-[#F8F6EF] relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1B513B] border border-[#C5A15B]/50 text-[#C5A15B] text-xs font-semibold tracking-wider uppercase">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Edisi Resmi Milad 2 Abad (1826 – 2026)</span>
+    <div className="bg-white">
+      {/* 1. HERO SECTION (EDITORIAL SPLIT LAYOUT) */}
+      <section className="relative bg-[#ECEFF4] overflow-hidden border-b border-[#E5E7EB]">
+        <div className="max-w-[1280px] mx-auto px-6 lg:px-12 py-12 lg:py-20 relative">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
+            {/* Left Column: Editorial Copy & Single Crisp CTA */}
+            <div className="lg:col-span-6 relative z-10 flex flex-col items-start gap-6">
+              <div className="flex items-center gap-3">
+                <span className="w-0.5 h-4 bg-[#13462E] inline-block" aria-hidden="true" />
+                <span className="text-xs font-semibold text-[#13462E] uppercase tracking-widest">
+                  EDISI RESMI MILAD 2 ABAD · 1826–2026
+                </span>
+              </div>
+
+              <h1 className="font-heritage text-[32px] leading-[38px] lg:text-[52px] lg:leading-[60px] font-semibold tracking-tight text-[#13462E] text-balance">
+                Koleksi Warisan Dua Abad
+              </h1>
+
+              <p className="text-base leading-[26px] text-[#5C5F60] max-w-prose">
+                Suvenir resmi Pondok Pesantren Miftahul Ulum Panyeppen dalam peringatan dua abad pengabdian ilmu. Pesan langsung via WhatsApp tanpa perlu membuat akun.
+              </p>
+
+              <div className="pt-2">
+                <Link
+                  to="/products"
+                  className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-[#C9A24D] text-[#191C1E] rounded-sm border border-[#C9A24D] hover:bg-[#FFEFD4] transition-colors duration-150 ease-out text-sm font-semibold"
+                >
+                  <span>Jelajahi Katalog</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
             </div>
 
-            <h1 className="font-heritage text-3xl sm:text-5xl lg:text-6xl font-bold leading-tight text-white">
-              Celebrating Two Centuries of <span className="text-[#C5A15B]">Heritage</span>
-            </h1>
+            {/* Right Column: Hero Visual Layered Over Soft Warm Pastel Circle */}
+            <div className="lg:col-span-6 relative flex items-center justify-center">
+              <div className="relative w-full max-w-[460px] aspect-[4/3] flex items-center justify-center">
+                <div
+                  className="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-[#FFEFD4]/80"
+                  aria-hidden="true"
+                />
+                <Link
+                  to={activeSlide.slug ? `/products/${activeSlide.slug}` : '/products'}
+                  className="relative z-10 w-full h-full block"
+                >
+                  <img
+                    src={activeSlide.img}
+                    alt={activeSlide.alt}
+                    className="w-full h-full object-cover rounded-sm border border-[#E5E7EB]"
+                  />
+                </Link>
+              </div>
+            </div>
+          </div>
 
-            <p className="text-sm sm:text-base text-[#F8F6EF]/85 max-w-2xl leading-relaxed">
-              Koleksi suvenir resmi Pondok Pesantren Miftahul Ulum Panyeppen dalam rangka peringatan dua abad pengabdian ilmu dan tradisi keislaman. Pesan langsung tanpa perlu membuat akun.
-            </p>
+          {/* Subtle Ghosted Numeral in Bottom-Left */}
+          <div className="hidden md:block absolute bottom-4 left-6 lg:left-12 pointer-events-none" aria-hidden="true">
+            <span className="font-heritage text-[112px] leading-none font-semibold hero-numeral-outline tabular-nums">
+              {activeSlide.num}
+            </span>
+          </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+          {/* Minimal Slider Dots at Bottom Center */}
+          <div className="flex items-center justify-center gap-2.5 pt-8 lg:pt-6 relative z-10" role="tablist" aria-label="Sorotan Koleksi">
+            {heroSlides.map((slide, idx) => {
+              const active = idx === heroIndex % heroSlides.length;
+              return (
+                <button
+                  key={slide.num}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  aria-label={`Sorotan ${idx + 1}`}
+                  onClick={() => setHeroIndex(idx)}
+                  className={
+                    active
+                      ? 'w-6 h-1.5 rounded-full bg-[#13462E] transition-all duration-150'
+                      : 'w-1.5 h-1.5 rounded-full bg-[#757779]/50 hover:bg-[#13462E] transition-all duration-150'
+                  }
+                />
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 2. "TELUSURI KOLEKSI" (ASYMMETRIC 4-COLUMN CATEGORIES SECTION) */}
+      <section className="py-16 lg:py-20 bg-white">
+        <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
+          {loadingCats ? (
+            <LoadingGrid count={4} />
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+              {/* Column 1: Header Block */}
+              <div className="flex flex-col justify-between py-2 pr-4">
+                <div className="space-y-3">
+                  <span className="text-xs font-semibold text-[#5C5F60] uppercase tracking-widest block">
+                    Kategori Pilihan
+                  </span>
+                  <h2 className="font-heritage text-[26px] leading-[32px] lg:text-[34px] lg:leading-[42px] font-semibold text-[#13462E] text-balance">
+                    Telusuri Koleksi
+                  </h2>
+                  <p className="text-sm text-[#5C5F60] tabular-nums">
+                    10+ Koleksi Resmi Milad 2 Abad
+                  </p>
+                </div>
+
+                <div className="pt-6 lg:pt-0">
+                  <Link
+                    to="/products"
+                    className="inline-flex items-center gap-2 text-xs font-semibold text-[#191C1E] border-b border-[#191C1E] pb-1 hover:text-[#13462E] hover:border-[#13462E] transition-colors duration-150 uppercase tracking-wider"
+                  >
+                    <span>SEMUA PRODUK</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
+
+              {/* Categories Cards (Columns 2-4 + Second Row) */}
+              {(categories || []).slice(0, 6).map((cat) => (
+                <Link
+                  key={cat.id}
+                  to={`/products?category=${cat.slug}`}
+                  className="flex flex-col gap-3 group"
+                >
+                  <div className="aspect-square bg-[#F4F5F7] rounded-sm border border-[#E5E7EB] overflow-hidden flex items-center justify-center p-6 group-hover:border-[#13462E] transition-colors duration-150">
+                    {cat.image_url ? (
+                      <img
+                        src={cat.image_url}
+                        alt={cat.name}
+                        loading="lazy"
+                        className="w-full h-full object-cover rounded-sm group-hover:scale-105 transition-transform duration-250 ease-out"
+                      />
+                    ) : (
+                      <span className="font-heritage text-sm text-[#5C5F60]">{cat.name}</span>
+                    )}
+                  </div>
+                  <header className="flex items-baseline justify-between gap-2">
+                    <h3 className="text-base font-semibold text-[#191C1E] group-hover:text-[#13462E] transition-colors duration-150">
+                      {cat.name}
+                    </h3>
+                    <span className="text-[13px] text-[#5C5F60] tabular-nums shrink-0">
+                      {cat.products_count ?? 0} produk
+                    </span>
+                  </header>
+                </Link>
+              ))}
+
+              {/* 8th Grid Slot: Editorial 2-Century Archive Note */}
+              <div className="bg-[#F6F6F6] border border-[#E5E7EB] rounded-sm p-6 flex flex-col justify-between aspect-square">
+                <div className="space-y-2">
+                  <span className="text-xs font-semibold text-[#13462E] uppercase tracking-widest block">
+                    1826 — 2026
+                  </span>
+                  <h3 className="font-heritage text-2xl font-semibold text-[#13462E]">
+                    Warisan Keilmuan
+                  </h3>
+                  <p className="text-[13px] text-[#5C5F60] leading-relaxed">
+                    Setiap cenderamata dikurasi khusus untuk mengenang dua abad perjalanan pesantren.
+                  </p>
+                </div>
+                <Link
+                  to="/products"
+                  className="inline-flex items-center gap-2 text-xs font-semibold text-[#13462E] hover:underline"
+                >
+                  <span>Lihat Katalog Lengkap</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 3. DUAL FEATURE BANNER (2-COLUMN PROMO SPLIT) */}
+      <section className="py-4 bg-white">
+        <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Left Banner: Edisi Busana & Peci */}
+            <article className="relative h-80 sm:h-96 rounded-sm overflow-hidden group">
+              <img
+                src={busanaCat?.image_url || '/storage/categories/busana-peci.svg'}
+                alt="Edisi Busana & Peci Panyeppen Heritage"
+                loading="lazy"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-250 ease-out"
+              />
+              <div className="absolute inset-0 bg-[#191C1E]/65" aria-hidden="true" />
+              <div className="absolute inset-4 border border-white/40 flex flex-col items-center justify-center text-center p-6 gap-3">
+                <span className="text-xs font-semibold text-white uppercase tracking-widest">
+                  KOLEKSI BUSANA
+                </span>
+                <h3 className="font-heritage text-[26px] lg:text-[34px] font-semibold text-white">
+                  Edisi Busana &amp; Peci
+                </h3>
+                <p className="text-sm text-white/90 max-w-xs">
+                  Koko katun linen &amp; songkok beludru bordir benang emas.
+                </p>
+                <div className="pt-2">
+                  <Link
+                    to="/products?category=busana-peci"
+                    className="inline-flex items-center justify-center px-5 py-2.5 bg-[#C9A24D] text-[#191C1E] rounded-sm border border-[#C9A24D] hover:bg-[#FFEFD4] transition-colors duration-150 text-sm font-semibold"
+                  >
+                    Lihat Koleksi
+                  </Link>
+                </div>
+              </div>
+            </article>
+
+            {/* Right Banner: Paket Bundling Milad */}
+            <article className="relative h-80 sm:h-96 rounded-sm overflow-hidden group">
+              <img
+                src={bundlingCat?.image_url || '/storage/categories/paket-bundling.svg'}
+                alt="Paket Bundling Milad 2 Abad Panyeppen"
+                loading="lazy"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-250 ease-out"
+              />
+              <div className="absolute inset-0 bg-[#191C1E]/65" aria-hidden="true" />
+              <div className="absolute inset-4 border border-white/40 flex flex-col items-center justify-center text-center p-6 gap-3">
+                <span className="text-xs font-semibold text-white uppercase tracking-widest">
+                  EDISI TERBATAS
+                </span>
+                <h3 className="font-heritage text-[26px] lg:text-[34px] font-semibold text-white">
+                  Paket Bundling Milad
+                </h3>
+                <p className="text-sm text-white/90 max-w-xs">
+                  Kotak cenderamata eksklusif berisi kitab, sarung, dan pin resmi.
+                </p>
+                <div className="pt-2">
+                  <Link
+                    to="/products?category=paket-bundling"
+                    className="inline-flex items-center justify-center px-5 py-2.5 bg-[#C9A24D] text-[#191C1E] rounded-sm border border-[#C9A24D] hover:bg-[#FFEFD4] transition-colors duration-150 text-sm font-semibold"
+                  >
+                    Pesan Sekarang
+                  </Link>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. "PRODUK UNGGULAN" (HOT PRODUCTS GRID) */}
+      <section className="py-16 lg:py-20 bg-white">
+        <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
+          {/* Section Header with Left Title, Center Filter Tabs, Right Button */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-8 border-b border-[#E5E7EB]">
+            <h2 className="font-heritage text-[26px] lg:text-[34px] font-semibold text-[#13462E]">
+              Produk Unggulan
+            </h2>
+
+            <div role="tablist" aria-label="Filter produk unggulan" className="flex items-center gap-6 sm:gap-8">
+              {[
+                { key: 'terbaru', label: 'TERBARU' },
+                { key: 'terlaris', label: 'TERLARIS' },
+                { key: 'paket', label: 'PAKET HEMAT' },
+              ].map((tab) => {
+                const isActive = activeTab === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveTab(tab.key)}
+                    className={`pb-2 border-b-2 text-xs font-semibold uppercase tracking-wider transition-colors duration-150 ${
+                      isActive
+                        ? 'border-[#13462E] text-[#13462E]'
+                        : 'border-transparent text-[#5C5F60] hover:text-[#191C1E]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div>
               <Link
                 to="/products"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#C5A15B] text-[#123B2A] font-semibold text-sm hover:bg-[#d4b371] transition-colors shadow-sm"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-white text-[#191C1E] rounded-sm border border-[#E5E7EB] hover:border-[#13462E] hover:text-[#13462E] transition-colors duration-150 text-sm font-semibold"
               >
-                <span>Jelajahi Katalog</span>
+                <span>Semua Produk</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
-              <Link
-                to="/tracking"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#1B513B] border border-[#C5A15B]/40 text-[#F8F6EF] font-semibold text-sm hover:bg-[#23664b] transition-colors"
-              >
-                <span>Lacak Pesanan</span>
-              </Link>
             </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="bg-[#1B513B]/80 backdrop-blur-xs border border-[#C5A15B]/40 rounded-3xl p-6 sm:p-8 space-y-5 shadow-xl">
-              <div className="text-center border-b border-[#C5A15B]/25 pb-5">
-                <div className="font-heritage text-4xl sm:text-5xl font-bold text-[#C5A15B]">Dua Abad</div>
-                <div className="text-xs uppercase tracking-[0.25em] text-[#F8F6EF]/80 mt-1">
-                  Warisan Keilmuan Panyeppen
-                </div>
+          <div className="pt-10">
+            {isProductsLoading ? (
+              <LoadingGrid count={4} />
+            ) : (
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 items-stretch">
+                {displayedProducts.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
               </div>
-              <div className="space-y-3 text-sm text-[#F8F6EF]/90">
-                <div className="flex items-start gap-3">
-                  <CheckCircle2 className="w-4 h-4 text-[#C5A15B] shrink-0 mt-0.5" />
-                  <span>Checkout tamu super praktis cukup dengan nama &amp; nomor WhatsApp.</span>
-                </div>
-                <div className="flex items-start gap-3">
-                  <CheckCircle2 className="w-4 h-4 text-[#C5A15B] shrink-0 mt-0.5" />
-                  <span>Bisa diambil langsung di Stand Milad PP. Panyeppen atau dikirim ke seluruh Indonesia.</span>
-                </div>
-                <div className="flex items-start gap-3">
-                  <CheckCircle2 className="w-4 h-4 text-[#C5A15B] shrink-0 mt-0.5" />
-                  <span>100% hasil penjualan dikelola resmi oleh Panitia Milad 2 Abad Panyeppen.</span>
-                </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. COMPACT INFO STRIP (3-COLUMN TRUST POINTS ABOVE FOOTER) */}
+      <section className="bg-[#F4F5F7] border-t border-[#E5E7EB] py-12">
+        <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="flex items-start gap-4">
+              <span className="w-10 h-10 shrink-0 rounded-sm bg-white border border-[#E5E7EB] flex items-center justify-center text-[#13462E]">
+                <MessageSquare className="w-[18px] h-[18px]" />
+              </span>
+              <div className="space-y-1">
+                <h3 className="text-sm font-semibold text-[#191C1E]">Checkout Tamu Praktis</h3>
+                <p className="text-[13px] text-[#5C5F60]">
+                  Cukup nama &amp; nomor WhatsApp, tanpa perlu membuat akun.
+                </p>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
 
-      {/* Kategori Produk */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <div className="flex items-end justify-between gap-4 mb-8">
-          <div>
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C5A15B]">Kategori Pilihan</span>
-            <h2 className="font-heritage text-2xl sm:text-3xl font-bold text-[#123B2A] mt-1">
-              Telusuri Koleksi Warisan
-            </h2>
-          </div>
-          <Link to="/products" className="text-sm font-semibold text-[#123B2A] hover:text-[#C5A15B] inline-flex items-center gap-1">
-            Semua Produk <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-
-        {loadingCats ? (
-          <LoadingGrid count={4} />
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-            {(categories || []).map((cat) => (
-              <Link
-                key={cat.id}
-                to={`/products?category=${cat.slug}`}
-                className="group bg-white rounded-2xl border border-[#123B2A]/10 overflow-hidden hover:border-[#C5A15B] hover:shadow-md transition-all"
-              >
-                <div className="aspect-[4/3] bg-[#123B2A] overflow-hidden">
-                  {cat.image_url && (
-                    <img
-                      src={cat.image_url}
-                      alt={cat.name}
-                      loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  )}
-                </div>
-                <div className="p-3 text-center">
-                  <div className="font-heritage text-sm font-semibold text-[#123B2A] line-clamp-1">{cat.name}</div>
-                  <div className="text-[11px] text-[#252925]/60 mt-0.5">{cat.products_count ?? 0} produk</div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Produk Unggulan */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-        <div className="flex items-end justify-between gap-4 mb-8">
-          <div>
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C5A15B]">Kurasi Panitia</span>
-            <h2 className="font-heritage text-2xl sm:text-3xl font-bold text-[#123B2A] mt-1">
-              Produk Unggulan Milad 2 Abad
-            </h2>
-          </div>
-          <Link to="/products" className="text-sm font-semibold text-[#123B2A] hover:text-[#C5A15B] inline-flex items-center gap-1">
-            Lihat Katalog <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-
-        {loadingFeatured ? (
-          <LoadingGrid count={4} />
-        ) : (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-            {(featured || []).map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Banner Promosi */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="rounded-3xl bg-gradient-to-r from-[#123B2A] via-[#1B513B] to-[#123B2A] border border-[#C5A15B]/50 p-6 sm:p-10 text-[#F8F6EF] flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-md">
-          <div className="space-y-2 max-w-2xl">
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C5A15B]">Promo Spesial Alumni &amp; Santri</span>
-            <h3 className="font-heritage text-2xl sm:text-3xl font-bold text-white">
-              Gunakan Voucher Resmi saat Checkout
-            </h3>
-            <p className="text-sm text-[#F8F6EF]/80">
-              Nikmati potongan 10% (maks. Rp 50.000) dengan kode <strong>MILAD2ABAD</strong> atau potongan langsung Rp 20.000 dengan kode <strong>ALUMNI20</strong>.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => copyVoucher('MILAD2ABAD')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#C5A15B] text-[#123B2A] font-bold text-sm hover:bg-[#d4b371] transition-colors"
-            >
-              <span>MILAD2ABAD</span>
-              <Copy className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => copyVoucher('ALUMNI20')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 border border-[#C5A15B]/60 text-white font-bold text-sm hover:bg-white/20 transition-colors"
-            >
-              <span>ALUMNI20</span>
-              <Copy className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* Produk Terlaris */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="flex items-end justify-between gap-4 mb-8">
-          <div>
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C5A15B]">Paling Diminati</span>
-            <h2 className="font-heritage text-2xl sm:text-3xl font-bold text-[#123B2A] mt-1">
-              Produk Terlaris
-            </h2>
-          </div>
-          <Link to="/products?sort=best_seller" className="text-sm font-semibold text-[#123B2A] hover:text-[#C5A15B] inline-flex items-center gap-1">
-            Selengkapnya <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-
-        {loadingBest ? (
-          <LoadingGrid count={4} />
-        ) : (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-            {(bestSellers || []).slice(0, 4).map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Produk Terbaru */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="flex items-end justify-between gap-4 mb-8">
-          <div>
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C5A15B]">Koleksi Baru</span>
-            <h2 className="font-heritage text-2xl sm:text-3xl font-bold text-[#123B2A] mt-1">
-              Produk Terbaru
-            </h2>
-          </div>
-          <Link to="/products?sort=latest" className="text-sm font-semibold text-[#123B2A] hover:text-[#C5A15B] inline-flex items-center gap-1">
-            Selengkapnya <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-
-        {loadingLatest ? (
-          <LoadingGrid count={4} />
-        ) : (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-            {(latestResp?.data || []).map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Keunggulan Toko */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white rounded-2xl border border-[#123B2A]/10 p-6 space-y-2">
-            <div className="w-10 h-10 rounded-xl bg-[#F8F6EF] text-[#123B2A] flex items-center justify-center">
-              <Award className="w-5 h-5 text-[#C5A15B]" />
+            <div className="flex items-start gap-4">
+              <span className="w-10 h-10 shrink-0 rounded-sm bg-white border border-[#E5E7EB] flex items-center justify-center text-[#13462E]">
+                <Store className="w-[18px] h-[18px]" />
+              </span>
+              <div className="space-y-1">
+                <h3 className="text-sm font-semibold text-[#191C1E]">Ambil di Stand atau Kirim</h3>
+                <p className="text-[13px] text-[#5C5F60]">
+                  Stand Milad PP. Panyeppen &amp; pengiriman ke seluruh Indonesia.
+                </p>
+              </div>
             </div>
-            <h3 className="font-heritage text-lg font-bold text-[#123B2A]">Resmi Panitia 2 Abad</h3>
-            <p className="text-sm text-[#252925]/75">
-              Seluruh produk memiliki kualitas terkurasi dengan identitas dan emblem resmi Milad 2 Abad Pondok Pesantren Panyeppen.
-            </p>
-          </div>
 
-          <div className="bg-white rounded-2xl border border-[#123B2A]/10 p-6 space-y-2">
-            <div className="w-10 h-10 rounded-xl bg-[#F8F6EF] text-[#123B2A] flex items-center justify-center">
-              <ShieldCheck className="w-5 h-5 text-[#C5A15B]" />
+            <div className="flex items-start gap-4">
+              <span className="w-10 h-10 shrink-0 rounded-sm bg-white border border-[#E5E7EB] flex items-center justify-center text-[#13462E]">
+                <ShieldCheck className="w-[18px] h-[18px]" />
+              </span>
+              <div className="space-y-1">
+                <h3 className="text-sm font-semibold text-[#191C1E]">100% Dikelola Resmi</h3>
+                <p className="text-[13px] text-[#5C5F60]">
+                  Seluruh hasil penjualan dikelola Panitia Milad 2 Abad Panyeppen.
+                </p>
+              </div>
             </div>
-            <h3 className="font-heritage text-lg font-bold text-[#123B2A]">Belanja Tanpa Login</h3>
-            <p className="text-sm text-[#252925]/75">
-              Checkout cepat tanpa registrasi akun. Lacak status pesanan dan unduh invoice kapan saja menggunakan nomor pesanan &amp; WhatsApp.
-            </p>
-          </div>
-
-          <div className="bg-white rounded-2xl border border-[#123B2A]/10 p-6 space-y-2">
-            <div className="w-10 h-10 rounded-xl bg-[#F8F6EF] text-[#123B2A] flex items-center justify-center">
-              <Truck className="w-5 h-5 text-[#C5A15B]" />
-            </div>
-            <h3 className="font-heritage text-lg font-bold text-[#123B2A]">Ambil Langsung atau Kirim</h3>
-            <p className="text-sm text-[#252925]/75">
-              Tersedia opsi ambil di lokasi stand resmi komplek PP. Panyeppen atau pengiriman ke seluruh Indonesia.
-            </p>
           </div>
         </div>
       </section>

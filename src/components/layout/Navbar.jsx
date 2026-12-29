@@ -17,112 +17,131 @@ export function Navbar() {
   };
 
   const navClass = ({ isActive }) =>
-    `text-sm font-medium transition-colors ${
-      isActive ? 'text-[#C5A15B]' : 'text-[#F8F6EF]/90 hover:text-[#C5A15B]'
+    `text-sm font-semibold py-1 transition-colors duration-150 ease-out border-b-2 ${
+      isActive
+        ? 'text-[#13462E] border-[#13462E]'
+        : 'text-[#5C5F60] border-transparent hover:text-[#13462E]'
     }`;
 
   return (
-    <header className="sticky top-0 z-40 bg-[#123B2A] text-[#F8F6EF] border-b border-[#C5A15B]/30 shadow-sm">
-      <div className="bg-[#0D2B1E] text-[#C5A15B] text-[11px] sm:text-xs py-1.5 px-4 text-center tracking-wide">
-        MILAD 2 ABAD PP. PANYEPPEN (1826–2026) • Gunakan voucher <span className="font-semibold underline">MILAD2ABAD</span> untuk diskon 10%
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        <Link to="/" className="flex items-center gap-3 shrink-0">
-          <div className="w-10 h-10 rounded-xl bg-[#1B513B] border border-[#C5A15B]/70 flex items-center justify-center font-heritage text-xl font-bold text-[#C5A15B]">
-            P
-          </div>
-          <div>
-            <div className="font-heritage text-base sm:text-lg font-bold tracking-tight leading-none">
-              Panyeppen Heritage
+    <header className="sticky top-0 z-40 bg-white border-b border-[#E5E7EB]">
+      <div className="max-w-[1280px] mx-auto px-6 lg:px-12 h-20 flex items-center justify-between gap-4 lg:gap-8">
+        {/* Left: Logo + Compact Navigation Links */}
+        <div className="flex items-center gap-8 shrink-0">
+          <Link to="/" className="flex items-center gap-3 group">
+            <span className="w-9 h-9 bg-[#13462E] text-white rounded-sm flex items-center justify-center font-heritage text-lg font-semibold border border-[#13462E]">
+              P
+            </span>
+            <div className="flex flex-col">
+              <span className="text-base font-semibold text-[#13462E] tracking-tight leading-none">
+                Panyeppen Heritage
+              </span>
+              <span className="text-[11px] font-semibold text-[#5C5F60] uppercase tracking-widest mt-1">
+                Official Milad Store
+              </span>
             </div>
-            <div className="text-[10px] tracking-[0.2em] uppercase text-[#C5A15B] mt-0.5">
-              Official Milad Store
-            </div>
-          </div>
-        </Link>
+          </Link>
 
-        <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-md relative">
-          <input
-            type="search"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Cari peci, koko, kitab sejarah..."
-            className="w-full rounded-full bg-[#1B513B]/70 border border-[#C5A15B]/30 pl-4 pr-10 py-2 text-sm text-[#F8F6EF] placeholder-[#F8F6EF]/60 focus:outline-none focus:border-[#C5A15B]"
-          />
-          <button
-            type="submit"
-            aria-label="Cari produk"
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#C5A15B] hover:text-white"
+          <nav aria-label="Navigasi Utama" className="hidden lg:flex items-center gap-6">
+            <NavLink to="/" className={navClass} end>Beranda</NavLink>
+            <NavLink to="/products" className={navClass}>Katalog</NavLink>
+            <NavLink to="/tracking" className={navClass}>Lacak Pesanan</NavLink>
+          </nav>
+        </div>
+
+        {/* Center: Minimalist Inline Search Bar */}
+        <div className="hidden md:flex flex-1 max-w-md justify-center">
+          <form
+            role="search"
+            onSubmit={handleSearch}
+            className="flex items-stretch w-full border border-[#E5E7EB] rounded-sm bg-[#F6F6F6] focus-within:border-[#13462E] transition-colors duration-150 ease-out overflow-hidden"
           >
-            <Search className="w-4 h-4" />
-          </button>
-        </form>
+            <input
+              type="search"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              aria-label="Cari produk Panyeppen Heritage"
+              placeholder="Cari peci, koko, kitab sejarah..."
+              className="flex-1 bg-transparent border-0 px-4 py-2 text-[13px] text-[#191C1E] placeholder:text-[#5C5F60] focus:outline-none"
+            />
+            <button
+              type="submit"
+              aria-label="Cari produk"
+              className="px-4 bg-[#191C1E] text-white hover:bg-[#13462E] transition-colors duration-150 ease-out flex items-center justify-center"
+            >
+              <Search className="w-4 h-4" />
+            </button>
+          </form>
+        </div>
 
-        <nav className="hidden lg:flex items-center gap-6">
-          <NavLink to="/" className={navClass} end>Beranda</NavLink>
-          <NavLink to="/products" className={navClass}>Katalog</NavLink>
-          <NavLink to="/tracking" className={navClass}>Lacak Pesanan</NavLink>
-        </nav>
-
-        <div className="flex items-center gap-2 sm:gap-3">
+        {/* Right: Clean Utility Links */}
+        <div className="flex items-center gap-3 sm:gap-5 shrink-0">
           <Link
             to="/tracking"
-            className="lg:hidden p-2 rounded-full hover:bg-[#1B513B] text-[#F8F6EF]"
-            aria-label="Lacak Pesanan"
+            className="hidden sm:inline-flex items-center gap-2 text-[#5C5F60] hover:text-[#13462E] transition-colors duration-150 ease-out"
           >
-            <Truck className="w-5 h-5" />
+            <Truck className="w-[18px] h-[18px]" />
+            <span className="text-sm font-semibold hidden xl:inline">Lacak Pesanan</span>
           </Link>
 
           <Link
             to="/cart"
-            className="relative inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#C5A15B] text-[#123B2A] font-semibold text-sm hover:bg-[#d3b270] transition-colors"
+            aria-label="Keranjang belanja"
+            className="relative inline-flex items-center gap-2 px-3 py-2 bg-white text-[#191C1E] rounded-sm border border-[#E5E7EB] hover:border-[#13462E] hover:text-[#13462E] transition-colors duration-150 ease-out"
           >
-            <ShoppingBag className="w-4 h-4" />
-            <span className="hidden sm:inline">Keranjang</span>
-            {totalItems > 0 && (
-              <span className="min-w-5 h-5 px-1 rounded-full bg-[#123B2A] text-[#F8F6EF] text-xs flex items-center justify-center">
-                {totalItems}
-              </span>
-            )}
+            <ShoppingBag className="w-[18px] h-[18px]" />
+            <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 bg-[#C9A24D] text-[#191C1E] rounded-full text-xs font-semibold tabular-nums">
+              {totalItems}
+            </span>
           </Link>
 
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="lg:hidden p-2 rounded-lg hover:bg-[#1B513B]"
-            aria-label="Toggle Menu"
+            aria-label="Buka menu navigasi"
+            aria-expanded={mobileOpen}
+            className="lg:hidden inline-flex items-center justify-center w-10 h-10 border border-[#E5E7EB] rounded-sm text-[#191C1E] hover:border-[#13462E]"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
+      {/* Mobile Search & Nav Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-[#C5A15B]/20 bg-[#123B2A] px-4 py-4 space-y-3">
-          <form onSubmit={handleSearch} className="relative">
+        <div className="lg:hidden border-t border-[#E5E7EB] bg-white px-6 py-4 space-y-4">
+          <form
+            role="search"
+            onSubmit={handleSearch}
+            className="flex items-stretch w-full border border-[#E5E7EB] rounded-sm bg-[#F6F6F6] overflow-hidden"
+          >
             <input
               type="search"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Cari suvenir Milad 2 Abad..."
-              className="w-full rounded-xl bg-[#1B513B] border border-[#C5A15B]/30 pl-4 pr-10 py-2.5 text-sm text-[#F8F6EF] placeholder-[#F8F6EF]/60 focus:outline-none"
+              aria-label="Cari produk"
+              placeholder="Cari peci, koko, kitab sejarah..."
+              className="flex-1 bg-transparent border-0 px-3 py-2 text-[13px] text-[#191C1E] placeholder:text-[#5C5F60] focus:outline-none"
             />
-            <button type="submit" className="absolute right-3 top-1/2 -translate-y-1/2 text-[#C5A15B]">
+            <button
+              type="submit"
+              aria-label="Cari"
+              className="px-3.5 bg-[#191C1E] text-white flex items-center justify-center"
+            >
               <Search className="w-4 h-4" />
             </button>
           </form>
-          <div className="flex flex-col gap-2 pt-1">
-            <NavLink to="/" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg hover:bg-[#1B513B] text-sm">
+          <nav aria-label="Navigasi Mobile" className="flex flex-col gap-3">
+            <NavLink to="/" onClick={() => setMobileOpen(false)} className="text-sm font-semibold text-[#13462E]" end>
               Beranda
             </NavLink>
-            <NavLink to="/products" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg hover:bg-[#1B513B] text-sm">
-              Katalog Produk
+            <NavLink to="/products" onClick={() => setMobileOpen(false)} className="text-sm font-semibold text-[#191C1E]">
+              Katalog
             </NavLink>
-            <NavLink to="/tracking" onClick={() => setMobileOpen(false)} className="py-2 px-3 rounded-lg hover:bg-[#1B513B] text-sm">
+            <NavLink to="/tracking" onClick={() => setMobileOpen(false)} className="text-sm font-semibold text-[#191C1E]">
               Lacak Pesanan
             </NavLink>
-          </div>
+          </nav>
         </div>
       )}
     </header>
