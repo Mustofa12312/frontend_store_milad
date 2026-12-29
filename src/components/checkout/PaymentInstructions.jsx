@@ -1,10 +1,10 @@
-import { Building2, Check, Copy, QrCode, UploadCloud } from 'lucide-react';
+import { Building2, Check, CheckCircle2, Clock, Copy, QrCode, UploadCloud, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { useStoreConfig } from '../../hooks/useStoreQueries';
 import { extractApiError } from '../../services/api';
 import { storeApi } from '../../services/storeApi';
-import { formatRupiah } from '../../utils/formatters';
+import { formatDateTimeWIB, formatRupiah } from '../../utils/formatters';
 
 export function PaymentInstructions({ order, phone, onProofUploaded }) {
   const { data: config } = useStoreConfig();
@@ -53,70 +53,115 @@ export function PaymentInstructions({ order, phone, onProofUploaded }) {
     }
   };
 
+  const isClosedOrder = ['CANCELLED', 'EXPIRED'].includes(order?.order_status);
+  const isPaid = order?.payment_status === 'PAID';
+  const isWaitingVerification = order?.payment_status === 'WAITING_VERIFICATION';
+
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-sm border border-[#E5E7EB] p-6 space-y-5">
-        <div className="flex items-center justify-between flex-wrap gap-2 border-b border-[#E5E7EB] pb-4">
+      {isClosedOrder ? (
+        <div className="rounded-sm bg-stone-100 border border-stone-300 p-5 flex items-start gap-3 text-sm text-stone-700">
+          <XCircle className="w-5 h-5 text-stone-600 shrink-0 mt-0.5" />
           <div>
-            <h3 className="font-heritage text-xl font-semibold text-[#13462E]">Instruksi Pembayaran</h3>
-            <p className="text-xs text-[#5C5F60] mt-1">
-              Transfer tepat sesuai nominal total tagihan sebelum batas waktu berakhir.
+            <div className="font-semibold text-[#191C1E]">
+              {order.order_status === 'EXPIRED' ? 'Pesanan Kedaluwarsa' : 'Pesanan Dibatalkan'}
+            </div>
+            <p className="text-xs mt-1">
+              Pesanan ini tidak lagi aktif sehingga instruksi pembayaran dan unggah bukti sudah ditutup.
             </p>
           </div>
-          <div className="text-right">
-            <div className="text-xs text-[#5C5F60]">Total Tagihan</div>
-            <div className="text-xl font-semibold text-[#13462E] tabular-nums">{formatRupiah(order.grand_total)}</div>
+        </div>
+      ) : isPaid ? (
+        <div className="rounded-sm bg-[#EBF3EA] border border-[#13462E]/25 p-5 flex items-start gap-3 text-sm text-[#13462E]">
+          <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
+          <div>
+            <div className="font-semibold">Pembayaran Lunas &amp; Terverifikasi</div>
+            <p className="text-xs text-[#1E5037] mt-1">
+              Tagihan sebesar {formatRupiah(order.grand_total)} telah dikonfirmasi panitia
+              {order.payment?.verified_at ? ` pada ${formatDateTimeWIB(order.payment.verified_at)}` : ''}.
+            </p>
           </div>
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-sm bg-[#F4F5F7] p-4 border border-[#E5E7EB] space-y-3">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[#13462E]">
-              <Building2 className="w-4 h-4 text-[#C9A24D]" />
-              <span>Transfer Bank Resmi Panitia</span>
-            </div>
-            <div className="space-y-2.5">
-              {(config?.bank_accounts || []).map((bank, idx) => (
-                <div key={idx} className="bg-white rounded-sm p-3 border border-[#E5E7EB] flex items-center justify-between gap-2">
-                  <div>
-                    <div className="text-xs font-semibold text-[#13462E]">{bank.bank_name}</div>
-                    <div className="font-mono text-sm font-semibold text-[#191C1E] tabular-nums">{bank.account_number}</div>
-                    <div className="text-[11px] text-[#5C5F60]">a.n. {bank.account_holder}</div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => copyText(bank.account_number)}
-                    className="p-2 rounded-sm bg-[#F4F5F7] hover:bg-[#EBF3EA] text-[#13462E] border border-[#E5E7EB]"
-                    title="Salin nomor rekening"
-                  >
-                    {copiedAcc === bank.account_number ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-sm bg-[#F4F5F7] p-4 border border-[#E5E7EB] flex flex-col items-center justify-center text-center">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[#13462E] mb-2">
-              <QrCode className="w-4 h-4 text-[#C9A24D]" />
-              <span>QRIS Manual</span>
-            </div>
-            {config?.qris_image_url ? (
-              <img
-                src={config.qris_image_url}
-                alt="QRIS Panyeppen Heritage Store"
-                className="w-40 h-40 bg-white p-2 rounded-sm border border-[#E5E7EB]"
-              />
-            ) : (
-              <div className="w-40 h-40 bg-white rounded-sm border border-[#E5E7EB] flex items-center justify-center text-xs text-[#5C5F60]">
-                QRIS tersedia
+      ) : (
+        <>
+          {isWaitingVerification && (
+            <div className="rounded-sm bg-sky-50 border border-sky-200 p-5 flex items-start gap-3 text-sm text-sky-900">
+              <Clock className="w-5 h-5 text-sky-700 shrink-0 mt-0.5" />
+              <div>
+                <div className="font-semibold">Bukti Pembayaran Menunggu Verifikasi</div>
+                <p className="text-xs mt-1">
+                  Bukti pembayaran Anda sudah diterima sistem dan sedang diperiksa oleh Admin Keuangan Panitia.
+                </p>
               </div>
-            )}
-            <p className="text-xs font-semibold text-[#13462E] mt-2">{config?.qris_merchant_name}</p>
-            <p className="text-[11px] text-[#5C5F60]">Dapat dipindai melalui seluruh e-wallet &amp; m-banking</p>
-          </div>
-        </div>
-      </div>
+            </div>
+          )}
+
+          {!isWaitingVerification && (
+            <div className="bg-white rounded-sm border border-[#E5E7EB] p-6 space-y-5">
+              <div className="flex items-center justify-between flex-wrap gap-2 border-b border-[#E5E7EB] pb-4">
+                <div>
+                  <h3 className="font-heritage text-xl font-semibold text-[#13462E]">Instruksi Pembayaran</h3>
+                  <p className="text-xs text-[#5C5F60] mt-1">
+                    Transfer tepat sesuai nominal total tagihan sebelum batas waktu berakhir.
+                  </p>
+                </div>
+                <div className="text-right">
+                  <div className="text-xs text-[#5C5F60]">Total Tagihan</div>
+                  <div className="text-xl font-semibold text-[#13462E] tabular-nums">{formatRupiah(order.grand_total)}</div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="rounded-sm bg-[#F4F5F7] p-4 border border-[#E5E7EB] space-y-3">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-[#13462E]">
+                    <Building2 className="w-4 h-4 text-[#C9A24D]" />
+                    <span>Transfer Bank Resmi Panitia</span>
+                  </div>
+                  <div className="space-y-2.5">
+                    {(config?.bank_accounts || []).map((bank, idx) => (
+                      <div key={idx} className="bg-white rounded-sm p-3 border border-[#E5E7EB] flex items-center justify-between gap-2">
+                        <div>
+                          <div className="text-xs font-semibold text-[#13462E]">{bank.bank_name}</div>
+                          <div className="font-mono text-sm font-semibold text-[#191C1E] tabular-nums">{bank.account_number}</div>
+                          <div className="text-[11px] text-[#5C5F60]">a.n. {bank.account_holder}</div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => copyText(bank.account_number)}
+                          className="p-2 rounded-sm bg-[#F4F5F7] hover:bg-[#EBF3EA] text-[#13462E] border border-[#E5E7EB]"
+                          title="Salin nomor rekening"
+                        >
+                          {copiedAcc === bank.account_number ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="rounded-sm bg-[#F4F5F7] p-4 border border-[#E5E7EB] flex flex-col items-center justify-center text-center">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-[#13462E] mb-2">
+                    <QrCode className="w-4 h-4 text-[#C9A24D]" />
+                    <span>QRIS Manual</span>
+                  </div>
+                  {config?.qris_image_url ? (
+                    <img
+                      src={config.qris_image_url}
+                      alt="QRIS Panyeppen Heritage Store"
+                      className="w-40 h-40 bg-white p-2 rounded-sm border border-[#E5E7EB] object-contain"
+                    />
+                  ) : (
+                    <div className="w-40 h-40 bg-white rounded-sm border border-[#E5E7EB] flex items-center justify-center text-xs text-[#5C5F60]">
+                      QRIS tersedia
+                    </div>
+                  )}
+                  <p className="text-xs font-semibold text-[#13462E] mt-2">{config?.qris_merchant_name}</p>
+                  <p className="text-[11px] text-[#5C5F60]">Dapat dipindai melalui seluruh e-wallet &amp; m-banking</p>
+                </div>
+              </div>
+            </div>
+          )}
+        </>
+      )}
 
       {order.payment?.rejection_reason && (
         <div className="rounded-sm bg-rose-50 border border-rose-200 p-4 text-sm text-rose-800">

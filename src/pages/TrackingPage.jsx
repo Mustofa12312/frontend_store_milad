@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Clock, Download, MessageCircle, Package, Search } from 'lucide-react';
+import { AlertCircle, Clock, Download, MessageCircle, Package, Search } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -11,6 +11,72 @@ import { extractApiError } from '../services/api';
 import { storeApi } from '../services/storeApi';
 import { formatDateTimeWIB, formatRupiah } from '../utils/formatters';
 
+function getSavedLastOrder() {
+  try {
+    const raw = sessionStorage.getItem('panyeppen_last_order');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed?.order?.order_number && parsed?.phone) {
+      return { orderNumber: parsed.order.order_number, phone: parsed.phone };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function TrackingSearchForm({ initialOrder, initialPhone, loading, onSearch }) {
+  const [orderNumber, setOrderNumber] = useState(initialOrder);
+  const [phone, setPhone] = useState(initialPhone);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!orderNumber.trim() || !phone.trim()) {
+      toast.error('Masukkan nomor pesanan dan nomor WhatsApp yang digunakan saat checkout.');
+      return;
+    }
+    onSearch(orderNumber.trim().toUpperCase(), phone.trim());
+  };
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="bg-[#F4F5F7] rounded-sm border border-[#E5E7EB] p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-4 items-end"
+    >
+      <div className="md:col-span-5">
+        <label className="block text-xs font-semibold mb-1.5">Nomor Pesanan</label>
+        <input
+          type="text"
+          value={orderNumber}
+          onChange={(e) => setOrderNumber(e.target.value)}
+          placeholder="Contoh: PNY-261229-A8F31"
+          className="w-full rounded-sm border border-[#E5E7EB] bg-white px-4 py-2.5 text-sm uppercase focus:outline-none focus:border-[#13462E]"
+        />
+      </div>
+      <div className="md:col-span-5">
+        <label className="block text-xs font-semibold mb-1.5">Nomor WhatsApp Checkout</label>
+        <input
+          type="tel"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          placeholder="Contoh: 081234567890"
+          className="w-full rounded-sm border border-[#E5E7EB] bg-white px-4 py-2.5 text-sm focus:outline-none focus:border-[#13462E]"
+        />
+      </div>
+      <div className="md:col-span-2">
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-sm bg-[#C9A24D] border border-[#C9A24D] text-[#191C1E] font-semibold text-sm hover:bg-[#FFEFD4] disabled:opacity-50"
+        >
+          <Search className="w-4 h-4" />
+          <span>{loading ? '...' : 'Lacak'}</span>
+        </button>
+      </div>
+    </form>
+  );
+}
+
 export function TrackingPage() {
   useDocumentTitle('Lacak Pesanan', 'Lacak status pesanan dan pembayaran Anda di Panyeppen Heritage.');
   const { data: config } = useStoreConfig();
@@ -18,13 +84,13 @@ export function TrackingPage() {
 
   const queryOrder = searchParams.get('order') || '';
   const queryPhone = searchParams.get('phone') || '';
-
-  const [orderNumber, setOrderNumber] = useState(queryOrder);
-  const [phone, setPhone] = useState(queryPhone);
+  const [lastOrder] = useState(() => getSavedLastOrder());
 
   const {
     data: order,
     isFetching: loading,
+    isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: ['track-order', queryOrder, queryPhone],
@@ -40,16 +106,8 @@ export function TrackingPage() {
     retry: false,
   });
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!orderNumber.trim() || !phone.trim()) {
-      toast.error('Masukkan nomor pesanan dan nomor WhatsApp yang digunakan saat checkout.');
-      return;
-    }
-    setSearchParams({
-      order: orderNumber.trim().toUpperCase(),
-      phone: phone.trim(),
-    });
+  const handleSearch = (nextOrder, nextPhone) => {
+    setSearchParams({ order: nextOrder, phone: nextPhone });
   };
 
   return (
@@ -69,42 +127,41 @@ export function TrackingPage() {
         </div>
       </section>
 
-      <div className="max-w-5xl mx-auto px-6 lg:px-12 py-10 space-y-8">
-        <form
-          onSubmit={handleSubmit}
-          className="bg-[#F4F5F7] rounded-sm border border-[#E5E7EB] p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-4 items-end"
-        >
-          <div className="md:col-span-5">
-            <label className="block text-xs font-semibold mb-1.5">Nomor Pesanan</label>
-            <input
-              type="text"
-              value={orderNumber}
-              onChange={(e) => setOrderNumber(e.target.value)}
-              placeholder="Contoh: PNY-261229-A8F31"
-              className="w-full rounded-sm border border-[#E5E7EB] bg-white px-4 py-2.5 text-sm uppercase focus:outline-none focus:border-[#13462E]"
-            />
-          </div>
-          <div className="md:col-span-5">
-            <label className="block text-xs font-semibold mb-1.5">Nomor WhatsApp Checkout</label>
-            <input
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="Contoh: 081234567890"
-              className="w-full rounded-sm border border-[#E5E7EB] bg-white px-4 py-2.5 text-sm focus:outline-none focus:border-[#13462E]"
-            />
-          </div>
-          <div className="md:col-span-2">
+      <div className="max-w-5xl mx-auto px-6 lg:px-12 py-10 space-y-6">
+        <TrackingSearchForm
+          key={`${queryOrder}:${queryPhone}`}
+          initialOrder={queryOrder}
+          initialPhone={queryPhone}
+          loading={loading}
+          onSearch={handleSearch}
+        />
+
+        {!queryOrder && !queryPhone && lastOrder && (
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-[#EBF3EA]/60 border border-[#13462E]/20 rounded-sm px-4 py-3 text-xs">
+            <span className="text-[#191C1E]">
+              Anda baru saja membuat pesanan <strong className="font-mono text-[#13462E]">{lastOrder.orderNumber}</strong> di perangkat ini.
+            </span>
             <button
-              type="submit"
-              disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-sm bg-[#C9A24D] border border-[#C9A24D] text-[#191C1E] font-semibold text-sm hover:bg-[#FFEFD4] disabled:opacity-50"
+              type="button"
+              onClick={() => handleSearch(lastOrder.orderNumber, lastOrder.phone)}
+              className="px-3 py-1.5 rounded-sm bg-[#13462E] text-white font-semibold hover:bg-[#191C1E] transition-colors"
             >
-              <Search className="w-4 h-4" />
-              <span>{loading ? '...' : 'Lacak'}</span>
+              Lacak Pesanan Ini
             </button>
           </div>
-        </form>
+        )}
+
+        {isError && queryOrder && queryPhone && (
+          <div className="rounded-sm bg-rose-50 border border-rose-200 p-5 flex items-start gap-3 text-sm text-rose-900">
+            <AlertCircle className="w-5 h-5 text-[#BA1A1A] shrink-0 mt-0.5" />
+            <div>
+              <div className="font-semibold">Pesanan Tidak Ditemukan</div>
+              <p className="text-xs mt-1">
+                {extractApiError(error, 'Pastikan nomor pesanan dan nomor WhatsApp sesuai dengan data saat checkout.')}
+              </p>
+            </div>
+          </div>
+        )}
 
         {order && (
           <div className="space-y-6">
@@ -116,6 +173,11 @@ export function TrackingPage() {
                   <div className="text-xs text-[#5C5F60] mt-1">
                     Tanggal: {formatDateTimeWIB(order.created_at)} · Pembeli: {order.customer_name}
                   </div>
+                  {order.order_status === 'PENDING_PAYMENT' && order.payment_status === 'UNPAID' && order.expires_at && (
+                    <div className="mt-2 inline-block text-xs text-[#937121] bg-[#FFEFD4] border border-[#C9A24D]/40 px-2.5 py-1 rounded-sm">
+                      Selesaikan pembayaran sebelum: <strong>{formatDateTimeWIB(order.expires_at)}</strong>
+                    </div>
+                  )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <OrderStatusBadge status={order.order_status} />
@@ -154,6 +216,9 @@ export function TrackingPage() {
                     <Package className="w-4 h-4 text-[#C9A24D]" /> Status Pengambilan / Pengiriman
                   </div>
                   <div className="font-semibold text-[#191C1E]">{order.fulfillment_label}</div>
+                  {order.fulfillment_method === 'pickup' && config?.pickup_location_info && (
+                    <div className="text-xs text-[#5C5F60]">{config.pickup_location_info}</div>
+                  )}
                   {order.is_preorder && (
                     <div className="text-xs text-[#937121] font-medium">
                       Pesanan Pre-Order{order.preorder_estimate ? ` · ${order.preorder_estimate}` : ''}
@@ -192,25 +257,33 @@ export function TrackingPage() {
               <div>
                 <h3 className="font-heritage text-lg font-semibold text-[#13462E] mb-2">Daftar Produk</h3>
                 <div className="divide-y divide-[#E5E7EB]">
-                  {(order.items || []).map((item) => (
-                    <div key={item.id} className="py-2.5 flex justify-between text-sm">
-                      <div>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-semibold text-[#191C1E]">{item.product_name}</span>
-                          {item.is_preorder && (
-                            <span className="px-1.5 py-0.5 rounded-sm bg-[#FFEFD4] text-[#937121] border border-[#C9A24D]/60 text-[10px] font-semibold uppercase">
-                              Pre-Order
-                            </span>
+                  {(order.items || []).map((item) => {
+                    const variantText = item.variant_snapshot
+                      ? Object.entries(item.variant_snapshot)
+                          .map(([k, v]) => `${k}: ${v}`)
+                          .join(', ')
+                      : '';
+                    return (
+                      <div key={item.id} className="py-2.5 flex justify-between text-sm">
+                        <div>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-semibold text-[#191C1E]">{item.product_name}</span>
+                            {item.is_preorder && (
+                              <span className="px-1.5 py-0.5 rounded-sm bg-[#FFEFD4] text-[#937121] border border-[#C9A24D]/60 text-[10px] font-semibold uppercase">
+                                Pre-Order
+                              </span>
+                            )}
+                            <span className="text-xs text-[#5C5F60] tabular-nums">({item.quantity}x)</span>
+                          </div>
+                          {variantText && <div className="text-xs text-[#5C5F60]">{variantText}</div>}
+                          {item.is_preorder && item.preorder_estimate && (
+                            <div className="text-[11px] text-[#937121]">{item.preorder_estimate}</div>
                           )}
-                          <span className="text-xs text-[#5C5F60] tabular-nums">({item.quantity}x)</span>
                         </div>
-                        {item.is_preorder && item.preorder_estimate && (
-                          <div className="text-[11px] text-[#937121]">{item.preorder_estimate}</div>
-                        )}
+                        <span className="font-semibold text-[#13462E] tabular-nums">{formatRupiah(item.subtotal)}</span>
                       </div>
-                      <span className="font-semibold text-[#13462E] tabular-nums">{formatRupiah(item.subtotal)}</span>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
 

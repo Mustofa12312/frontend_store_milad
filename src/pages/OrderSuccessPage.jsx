@@ -124,27 +124,35 @@ export function OrderSuccessPage() {
       <div className="bg-white rounded-sm border border-[#E5E7EB] p-6 space-y-4">
         <h2 className="font-heritage text-xl font-semibold text-[#13462E]">Ringkasan Pembelian</h2>
         <div className="divide-y divide-[#E5E7EB]">
-          {(order.items || []).map((item) => (
-            <div key={item.id} className="py-3 flex justify-between text-sm">
-              <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-semibold text-[#191C1E]">{item.product_name}</span>
-                  {item.is_preorder && (
-                    <span className="px-1.5 py-0.5 rounded-sm bg-[#FFEFD4] text-[#937121] border border-[#C9A24D]/60 text-[10px] font-semibold uppercase">
-                      Pre-Order
-                    </span>
+          {(order.items || []).map((item) => {
+            const variantText = item.variant_snapshot
+              ? Object.entries(item.variant_snapshot)
+                  .map(([k, v]) => `${k}: ${v}`)
+                  .join(', ')
+              : '';
+            return (
+              <div key={item.id} className="py-3 flex justify-between text-sm">
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-semibold text-[#191C1E]">{item.product_name}</span>
+                    {item.is_preorder && (
+                      <span className="px-1.5 py-0.5 rounded-sm bg-[#FFEFD4] text-[#937121] border border-[#C9A24D]/60 text-[10px] font-semibold uppercase">
+                        Pre-Order
+                      </span>
+                    )}
+                  </div>
+                  {variantText && <div className="text-xs text-[#5C5F60]">{variantText}</div>}
+                  {item.is_preorder && item.preorder_estimate && (
+                    <div className="text-[11px] text-[#937121]">{item.preorder_estimate}</div>
                   )}
+                  <div className="text-xs text-[#5C5F60] tabular-nums">
+                    {item.quantity} × {formatRupiah(item.price)}
+                  </div>
                 </div>
-                {item.is_preorder && item.preorder_estimate && (
-                  <div className="text-[11px] text-[#937121]">{item.preorder_estimate}</div>
-                )}
-                <div className="text-xs text-[#5C5F60] tabular-nums">
-                  {item.quantity} × {formatRupiah(item.price)}
-                </div>
+                <div className="font-semibold text-[#13462E] tabular-nums">{formatRupiah(item.subtotal)}</div>
               </div>
-              <div className="font-semibold text-[#13462E] tabular-nums">{formatRupiah(item.subtotal)}</div>
-            </div>
-          ))}
+            );
+          })}
         </div>
         <div className="border-t border-[#E5E7EB] pt-3 flex justify-between font-semibold text-base text-[#13462E]">
           <span>Total Pembayaran</span>
