@@ -38,7 +38,7 @@ export function HomePage() {
             </h1>
 
             <p className="text-sm sm:text-base text-[#F8F6EF]/85 max-w-2xl leading-relaxed">
-              Koleksi suvenir resmi Pondok Pesantren Miftahul Ulum Panyeppen dalam rangka peringatan 200 tahun pengabdian ilmu dan tradisi keislaman. Pesan langsung tanpa perlu membuat akun.
+              Koleksi suvenir resmi Pondok Pesantren Miftahul Ulum Panyeppen dalam rangka peringatan dua abad pengabdian ilmu dan tradisi keislaman. Pesan langsung tanpa perlu membuat akun.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -61,9 +61,9 @@ export function HomePage() {
           <div className="lg:col-span-5">
             <div className="bg-[#1B513B]/80 backdrop-blur-xs border border-[#C5A15B]/40 rounded-3xl p-6 sm:p-8 space-y-5 shadow-xl">
               <div className="text-center border-b border-[#C5A15B]/25 pb-5">
-                <div className="font-heritage text-4xl sm:text-5xl font-bold text-[#C5A15B]">200</div>
+                <div className="font-heritage text-4xl sm:text-5xl font-bold text-[#C5A15B]">Dua Abad</div>
                 <div className="text-xs uppercase tracking-[0.25em] text-[#F8F6EF]/80 mt-1">
-                  Tahun Warisan Keilmuan
+                  Warisan Keilmuan Panyeppen
                 </div>
               </div>
               <div className="space-y-3 text-sm text-[#F8F6EF]/90">
