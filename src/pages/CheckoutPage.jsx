@@ -278,8 +278,18 @@ export function CheckoutPage() {
               {items.map((item) => (
                 <div key={item.key} className="py-3 flex justify-between gap-3 text-sm">
                   <div>
-                    <div className="font-semibold text-[#191C1E]">{item.name}</div>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="font-semibold text-[#191C1E]">{item.name}</span>
+                      {item.is_preorder && (
+                        <span className="px-1.5 py-0.5 rounded-sm bg-[#FFEFD4] text-[#937121] border border-[#C9A24D]/60 text-[10px] font-semibold uppercase">
+                          Pre-Order
+                        </span>
+                      )}
+                    </div>
                     {item.variant_label && <div className="text-xs text-[#5C5F60]">{item.variant_label}</div>}
+                    {item.is_preorder && item.preorder_estimate && (
+                      <div className="text-[11px] text-[#937121]">{item.preorder_estimate}</div>
+                    )}
                     <div className="text-xs text-[#5C5F60] tabular-nums">{item.quantity} × {formatRupiah(item.price)}</div>
                   </div>
                   <div className="font-semibold text-[#13462E] shrink-0 tabular-nums">

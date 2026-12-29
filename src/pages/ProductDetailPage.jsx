@@ -47,14 +47,30 @@ export function ProductDetailPage() {
   }
 
   const variants = product.variants || [];
-  const defaultVariant = variants.find((v) => v.available_stock > 0) || variants[0] || null;
+  const defaultVariant =
+    variants.find((v) => v.can_preorder || v.available_stock > 0) || variants[0] || null;
   const activeVariant = variants.find((v) => v.id === selectedVariantId) || defaultVariant;
   const availableStock = activeVariant ? activeVariant.available_stock : product.available_stock;
+  const isAlwaysPreorder = Boolean(product.is_preorder && (product.preorder_mode || 'always') === 'always');
+  const isPreorderActive = Boolean(
+    product.is_preorder && (isAlwaysPreorder || availableStock <= 0)
+  );
+  const canPreorderActive = activeVariant
+    ? Boolean(activeVariant.can_preorder)
+    : Boolean(product.can_preorder);
+  const isPreorderMode = isPreorderActive && canPreorderActive;
+  const maxOrderQty = isPreorderActive
+    ? (canPreorderActive
+        ? (product.preorder_remaining !== null && product.preorder_remaining !== undefined
+            ? Number(product.preorder_remaining)
+            : 99)
+        : 0)
+    : availableStock;
   const displayPrice = activeVariant ? activeVariant.effective_price : product.effective_price;
   const hasDiscount = Boolean(product.discount_price && product.discount_price < product.price);
   const images = product.images?.length ? product.images : [{ url: product.primary_image_url }];
   const safeSelectedImage = selectedImage < images.length ? selectedImage : 0;
-  const safeQuantity = Math.min(Math.max(1, quantity), Math.max(1, availableStock));
+  const safeQuantity = Math.min(Math.max(1, quantity), Math.max(1, maxOrderQty));
 
   const handleAdd = (goToCheckout = false) => {
     if (variants.length > 0 && !activeVariant) {
@@ -66,7 +82,11 @@ export function ProductDetailPage() {
       toast.error(res.message);
       return;
     }
-    toast.success(`${product.name} ditambahkan ke keranjang.`);
+    toast.success(
+      res.isPreorder
+        ? `Pre-Order ${product.name} ditambahkan ke keranjang.`
+        : `${product.name} ditambahkan ke keranjang.`
+    );
     if (goToCheckout) {
       navigate('/checkout');
     }
@@ -134,10 +154,24 @@ export function ProductDetailPage() {
             )}
           </div>
 
-          <div className="flex flex-wrap gap-4 text-xs text-[#5C5F60] bg-[#F4F5F7] rounded-sm p-4 border border-[#E5E7EB]">
-            <div>
-              Stok tersedia: <strong className={availableStock > 0 ? 'text-[#13462E]' : 'text-[#BA1A1A]'}>{availableStock} pcs</strong>
-            </div>
+          <div className="flex flex-wrap gap-4 text-xs text-[#5C5F60] bg-[#F4F5F7] rounded-sm p-4 border border-[#E5E7EB] items-center">
+            {isPreorderActive ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-2 py-0.5 rounded-sm bg-[#FFEFD4] text-[#937121] border border-[#C9A24D]/60 font-semibold uppercase tracking-wider">
+                  {canPreorderActive ? 'Pre-Order' : 'Kuota PO Penuh'}
+                </span>
+                {product.preorder_estimate && (
+                  <span className="text-[#191C1E] font-medium">{product.preorder_estimate}</span>
+                )}
+                {product.preorder_quota !== null && product.preorder_quota !== undefined && (
+                  <span className="tabular-nums">· Sisa kuota: <strong>{maxOrderQty} pcs</strong></span>
+                )}
+              </div>
+            ) : (
+              <div>
+                Stok tersedia: <strong className={availableStock > 0 ? 'text-[#13462E]' : 'text-[#BA1A1A]'}>{availableStock} pcs</strong>
+              </div>
+            )}
             <div>·</div>
             <div className="tabular-nums">Terjual: <strong className="text-[#191C1E]">{product.sold_count} pcs</strong></div>
             {product.weight && (
@@ -160,7 +194,11 @@ export function ProductDetailPage() {
               <div className="flex flex-wrap gap-2.5">
                 {variants.map((variant) => {
                   const isSelected = variant.id === activeVariant?.id;
-                  const disabled = variant.available_stock <= 0;
+                  const variantPreorderActive = Boolean(
+                    product.is_preorder && (isAlwaysPreorder || variant.available_stock <= 0)
+                  );
+                  const variantPreorder = variantPreorderActive && Boolean(variant.can_preorder);
+                  const disabled = variantPreorderActive ? !variantPreorder : variant.available_stock <= 0;
                   return (
                     <button
                       key={variant.id}
@@ -178,6 +216,11 @@ export function ProductDetailPage() {
                     >
                       {isSelected && <Check className="w-3.5 h-3.5 text-[#C9A24D]" />}
                       <span>{variant.variant_value}</span>
+                      {variantPreorder && (
+                        <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded-sm bg-[#FFEFD4] text-[#937121]">
+                          PO
+                        </span>
+                      )}
                       {variant.price_adjustment !== 0 && (
                         <span className="opacity-75 tabular-nums">
                           ({variant.price_adjustment > 0 ? '+' : ''}{formatRupiah(variant.price_adjustment)})
@@ -205,7 +248,7 @@ export function ProductDetailPage() {
                 <span className="w-12 text-center font-semibold text-sm tabular-nums">{safeQuantity}</span>
                 <button
                   type="button"
-                  onClick={() => setQuantity((q) => Math.min(Math.max(1, availableStock), q + 1))}
+                  onClick={() => setQuantity((q) => Math.min(Math.max(1, maxOrderQty), q + 1))}
                   className="p-2.5 hover:bg-[#F4F5F7]"
                   aria-label="Tambah jumlah"
                 >
@@ -217,21 +260,21 @@ export function ProductDetailPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
-                disabled={availableStock <= 0}
+                disabled={maxOrderQty <= 0}
                 onClick={() => handleAdd(false)}
                 className="inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-sm bg-white border border-[#13462E] text-[#13462E] font-semibold text-sm hover:bg-[#EBF3EA] disabled:opacity-40 transition-colors"
               >
                 <ShoppingBag className="w-4 h-4" />
-                <span>Tambah ke Keranjang</span>
+                <span>{isPreorderMode ? 'Pre-Order ke Keranjang' : 'Tambah ke Keranjang'}</span>
               </button>
               <button
                 type="button"
-                disabled={availableStock <= 0}
+                disabled={maxOrderQty <= 0}
                 onClick={() => handleAdd(true)}
                 className="inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-sm bg-[#C9A24D] border border-[#C9A24D] text-[#191C1E] font-semibold text-sm hover:bg-[#FFEFD4] disabled:opacity-40 transition-colors"
               >
                 <Zap className="w-4 h-4" />
-                <span>Beli Sekarang</span>
+                <span>{isPreorderMode ? 'Pre-Order Sekarang' : 'Beli Sekarang'}</span>
               </button>
             </div>
           </div>

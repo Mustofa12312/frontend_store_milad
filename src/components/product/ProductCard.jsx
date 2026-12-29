@@ -7,6 +7,12 @@ import { formatRupiah } from '../../utils/formatters';
 export function ProductCard({ product }) {
   const addItem = useCartStore((state) => state.addItem);
   const outOfStock = Number(product.available_stock) <= 0;
+  const isPreorderProduct = Boolean(
+    product.is_preorder && ((product.preorder_mode || 'always') === 'always' || outOfStock)
+  );
+  const canPreorder = isPreorderProduct && Boolean(product.can_preorder);
+  const isPreorderFull = isPreorderProduct && !product.can_preorder;
+  const unavailable = isPreorderFull || (!isPreorderProduct && outOfStock);
   const hasDiscount = Boolean(product.discount_price && product.discount_price < product.price);
 
   const handleQuickAdd = (e) => {
@@ -17,7 +23,11 @@ export function ProductCard({ product }) {
     }
     const res = addItem(product, null, 1);
     if (res.ok) {
-      toast.success(`${product.name} ditambahkan ke keranjang.`);
+      toast.success(
+        res.isPreorder
+          ? `Pre-Order ${product.name} ditambahkan ke keranjang.`
+          : `${product.name} ditambahkan ke keranjang.`
+      );
     } else {
       toast.error(res.message);
     }
@@ -30,6 +40,12 @@ export function ProductCard({ product }) {
           to={`/products/${product.slug}`}
           className="relative aspect-square bg-[#F6F6F6] rounded-sm border border-[#E5E7EB] overflow-hidden flex items-center justify-center p-5 group-hover:border-[#13462E] transition-colors duration-150 ease-out"
         >
+          {canPreorder && (
+            <span className="absolute top-2.5 left-2.5 z-10 px-2.5 py-1 bg-[#FFEFD4] text-[#937121] border border-[#C9A24D]/60 rounded-sm text-[11px] font-semibold uppercase tracking-wider">
+              PRE-ORDER
+            </span>
+          )}
+
           {hasDiscount ? (
             <span className="absolute top-2.5 right-2.5 z-10 px-2.5 py-1 bg-[#C9A24D] text-[#191C1E] rounded-sm text-[11px] font-semibold uppercase tracking-wider">
               HEMAT {product.discount_percentage}%
@@ -53,10 +69,10 @@ export function ProductCard({ product }) {
             </div>
           )}
 
-          {outOfStock && (
+          {unavailable && (
             <div className="absolute inset-0 bg-[#191C1E]/55 flex items-center justify-center">
               <span className="px-3 py-1 rounded-sm bg-white text-[#191C1E] text-xs font-semibold uppercase tracking-wider">
-                Stok Habis
+                {isPreorderFull ? 'Kuota PO Penuh' : 'Stok Habis'}
               </span>
             </div>
           )}
@@ -70,7 +86,14 @@ export function ProductCard({ product }) {
             {product.name}
           </Link>
           <p className="text-[13px] text-[#5C5F60] line-clamp-1">
-            {product.category?.name || 'Suvenir Resmi'} · {outOfStock ? 'Habis' : `Stok ${product.available_stock}`}
+            {product.category?.name || 'Suvenir Resmi'} ·{' '}
+            {canPreorder
+              ? `Pre-Order${product.preorder_estimate ? ` · ${product.preorder_estimate}` : ''}`
+              : isPreorderFull
+                ? 'Kuota Pre-Order Penuh'
+                : unavailable
+                  ? 'Habis'
+                  : `Stok ${product.available_stock}`}
           </p>
         </header>
       </div>
@@ -97,7 +120,7 @@ export function ProductCard({ product }) {
         ) : (
           <button
             type="button"
-            disabled={outOfStock}
+            disabled={unavailable}
             onClick={handleQuickAdd}
             aria-label={`Tambah ${product.name} ke keranjang`}
             className="text-[#5C5F60] hover:text-[#13462E] p-1.5 rounded-sm border border-transparent hover:border-[#E5E7EB] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"

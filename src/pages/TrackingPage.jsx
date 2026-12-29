@@ -118,6 +118,11 @@ export function TrackingPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <OrderStatusBadge status={order.order_status} />
                   <PaymentStatusBadge status={order.payment_status} />
+                  {order.is_preorder && (
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-sm border bg-[#FFEFD4] text-[#937121] border-[#C9A24D]/60 text-xs font-semibold uppercase">
+                      Pre-Order
+                    </span>
+                  )}
                   <a
                     href={storeApi.getInvoiceUrl(order.order_number, queryPhone)}
                     target="_blank"
@@ -135,6 +140,11 @@ export function TrackingPage() {
                     <Package className="w-4 h-4 text-[#C9A24D]" /> Status Pengambilan / Pengiriman
                   </div>
                   <div className="font-semibold text-[#191C1E]">{order.fulfillment_label}</div>
+                  {order.is_preorder && (
+                    <div className="text-xs text-[#937121] font-medium">
+                      Pesanan Pre-Order{order.preorder_estimate ? ` · ${order.preorder_estimate}` : ''}
+                    </div>
+                  )}
                   {order.shipping_courier && (
                     <div className="text-xs text-[#5C5F60]">
                       Ekspedisi: <strong>{order.shipping_courier}</strong> — Resi: <strong>{order.tracking_number || '-'}</strong>
@@ -171,8 +181,18 @@ export function TrackingPage() {
                   {(order.items || []).map((item) => (
                     <div key={item.id} className="py-2.5 flex justify-between text-sm">
                       <div>
-                        <span className="font-semibold text-[#191C1E]">{item.product_name}</span>
-                        <span className="text-xs text-[#5C5F60] ml-2 tabular-nums">({item.quantity}x)</span>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-semibold text-[#191C1E]">{item.product_name}</span>
+                          {item.is_preorder && (
+                            <span className="px-1.5 py-0.5 rounded-sm bg-[#FFEFD4] text-[#937121] border border-[#C9A24D]/60 text-[10px] font-semibold uppercase">
+                              Pre-Order
+                            </span>
+                          )}
+                          <span className="text-xs text-[#5C5F60] tabular-nums">({item.quantity}x)</span>
+                        </div>
+                        {item.is_preorder && item.preorder_estimate && (
+                          <div className="text-[11px] text-[#937121]">{item.preorder_estimate}</div>
+                        )}
                       </div>
                       <span className="font-semibold text-[#13462E] tabular-nums">{formatRupiah(item.subtotal)}</span>
                     </div>

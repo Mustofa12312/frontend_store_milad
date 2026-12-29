@@ -17,6 +17,7 @@ export function ProductsPage() {
   const queryParams = {
     search: searchParams.get('search') || undefined,
     category: searchParams.get('category') || undefined,
+    availability: searchParams.get('availability') || (searchParams.get('preorder') === '1' ? 'preorder' : undefined),
     min_price: searchParams.get('min_price') || undefined,
     max_price: searchParams.get('max_price') || undefined,
     sort: searchParams.get('sort') || 'latest',
@@ -127,6 +128,30 @@ export function ProductsPage() {
                     >
                       <span>{cat.name}</span>
                       <span className="opacity-70 tabular-nums">{cat.products_count ?? 0}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#191C1E] mb-2">Ketersediaan</label>
+                <div className="space-y-1">
+                  {[
+                    { value: '', label: 'Semua Produk' },
+                    { value: 'ready', label: 'Bisa Beli Langsung (Ready)' },
+                    { value: 'preorder', label: 'Pre-Order (Pesan Dulu)' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.value || 'all'}
+                      type="button"
+                      onClick={() => updateParam({ availability: opt.value, preorder: '' })}
+                      className={`w-full text-left px-3 py-2 rounded-sm text-xs font-semibold transition-colors ${
+                        (queryParams.availability || '') === opt.value
+                          ? 'bg-[#13462E] text-white'
+                          : 'bg-white border border-[#E5E7EB] text-[#191C1E] hover:border-[#13462E]'
+                      }`}
+                    >
+                      {opt.label}
                     </button>
                   ))}
                 </div>

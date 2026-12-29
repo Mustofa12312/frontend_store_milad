@@ -28,6 +28,10 @@ export function AdminProductsPage() {
     stock: 0,
     min_stock_threshold: 10,
     is_featured: false,
+    is_preorder: false,
+    preorder_mode: 'always',
+    preorder_estimate: '',
+    preorder_quota: '',
     is_active: true,
   });
 
@@ -53,6 +57,10 @@ export function AdminProductsPage() {
       stock: 20,
       min_stock_threshold: 10,
       is_featured: false,
+      is_preorder: false,
+      preorder_mode: 'always',
+      preorder_estimate: '',
+      preorder_quota: '',
       is_active: true,
     });
     setModalOpen(true);
@@ -70,6 +78,10 @@ export function AdminProductsPage() {
       stock: p.stock,
       min_stock_threshold: p.min_stock_threshold,
       is_featured: Boolean(p.is_featured),
+      is_preorder: Boolean(p.is_preorder),
+      preorder_mode: p.preorder_mode || 'always',
+      preorder_estimate: p.preorder_estimate || '',
+      preorder_quota: p.preorder_quota ?? '',
       is_active: Boolean(p.is_active),
     });
     setModalOpen(true);
@@ -85,6 +97,10 @@ export function AdminProductsPage() {
         discount_price: form.discount_price ? Number(form.discount_price) : null,
         stock: Number(form.stock),
         min_stock_threshold: Number(form.min_stock_threshold),
+        is_preorder: Boolean(form.is_preorder),
+        preorder_mode: form.is_preorder ? (form.preorder_mode || 'always') : 'always',
+        preorder_estimate: form.is_preorder && form.preorder_estimate ? form.preorder_estimate.trim() : null,
+        preorder_quota: form.is_preorder && form.preorder_quota !== '' ? Number(form.preorder_quota) : null,
       };
       if (editing) {
         await adminApi.updateProduct(editing.id, payload);
@@ -153,6 +169,7 @@ export function AdminProductsPage() {
               <th className="py-3 px-4">Kategori</th>
               <th className="py-3 px-4">Harga</th>
               <th className="py-3 px-4">Stok Tersedia</th>
+              <th className="py-3 px-4">Pre-Order</th>
               <th className="py-3 px-4">Reservasi</th>
               <th className="py-3 px-4">Terjual</th>
               <th className="py-3 px-4 text-right">Aksi</th>
@@ -160,7 +177,7 @@ export function AdminProductsPage() {
           </thead>
           <tbody className="divide-y divide-[#E5E7EB]">
             {isLoading ? (
-              <tr><td colSpan={8} className="p-6 text-center text-[#5C5F60]">Memuat...</td></tr>
+              <tr><td colSpan={9} className="p-6 text-center text-[#5C5F60]">Memuat...</td></tr>
             ) : (productsResp?.data || []).map((p) => (
               <tr key={p.id} className="hover:bg-[#F6F6F6]">
                 <td className="py-3 px-4 font-mono text-xs">{p.sku}</td>
@@ -171,6 +188,18 @@ export function AdminProductsPage() {
                   <span className={`px-2 py-0.5 rounded-sm text-xs font-semibold tabular-nums ${p.available_stock <= p.min_stock_threshold ? 'bg-rose-50 text-[#BA1A1A]' : 'bg-[#EBF3EA] text-[#13462E]'}`}>
                     {p.available_stock}
                   </span>
+                </td>
+                <td className="py-3 px-4 text-xs">
+                  {p.is_preorder ? (
+                    <div className="space-y-0.5">
+                      <span className="inline-block px-2 py-0.5 rounded-sm bg-[#FFEFD4] text-[#937121] border border-[#C9A24D]/60 font-semibold uppercase text-[10px]">
+                        {(p.preorder_mode || 'always') === 'always' ? 'Khusus PO' : 'Auto PO'} · {p.preorder_count || 0}/{p.preorder_quota ?? '∞'}
+                      </span>
+                      {p.preorder_estimate && <div className="text-[11px] text-[#5C5F60]">{p.preorder_estimate}</div>}
+                    </div>
+                  ) : (
+                    <span className="text-[#5C5F60]">Ready Stock</span>
+                  )}
                 </td>
                 <td className="py-3 px-4 tabular-nums">{p.reserved_stock}</td>
                 <td className="py-3 px-4 tabular-nums">{p.sold_count}</td>
@@ -248,14 +277,59 @@ export function AdminProductsPage() {
                 <label className="block text-xs font-semibold mb-1">Deskripsi *</label>
                 <textarea required rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
               </div>
-              <div className="flex items-center gap-4">
-                <label className="flex items-center gap-2 text-xs font-semibold">
-                  <input type="checkbox" checked={form.is_featured} onChange={(e) => setForm({ ...form, is_featured: e.target.checked })} /> Produk Unggulan
-                </label>
-                <label className="flex items-center gap-2 text-xs font-semibold">
-                  <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} /> Aktif
-                </label>
+              <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Tipe Penjualan</label>
+                  <select
+                    value={form.is_preorder ? (form.preorder_mode || 'always') : 'ready'}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val === 'ready') {
+                        setForm({ ...form, is_preorder: false });
+                      } else {
+                        setForm({ ...form, is_preorder: true, preorder_mode: val });
+                      }
+                    }}
+                    className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2 bg-white"
+                  >
+                    <option value="ready">Ready Stock (Bisa beli langsung)</option>
+                    <option value="always">Pre-Order (Tidak bisa beli langsung)</option>
+                    <option value="when_out_of_stock">Ready Stock, lalu Pre-Order saat stok habis</option>
+                  </select>
+                </div>
+                <div className="flex items-end gap-4 pb-2">
+                  <label className="flex items-center gap-2 text-xs font-semibold">
+                    <input type="checkbox" checked={form.is_featured} onChange={(e) => setForm({ ...form, is_featured: e.target.checked })} /> Produk Unggulan
+                  </label>
+                  <label className="flex items-center gap-2 text-xs font-semibold">
+                    <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} /> Aktif
+                  </label>
+                </div>
               </div>
+              {form.is_preorder && (
+                <>
+                  <div>
+                    <label className="block text-xs font-semibold mb-1">Estimasi Siap / Kirim</label>
+                    <input
+                      value={form.preorder_estimate}
+                      onChange={(e) => setForm({ ...form, preorder_estimate: e.target.value })}
+                      placeholder="Contoh: Estimasi siap 7–14 hari"
+                      className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold mb-1">Kuota Pre-Order (Opsional)</label>
+                    <input
+                      type="number"
+                      min={1}
+                      value={form.preorder_quota}
+                      onChange={(e) => setForm({ ...form, preorder_quota: e.target.value })}
+                      placeholder="Kosongkan = tanpa batas"
+                      className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2"
+                    />
+                  </div>
+                </>
+              )}
             </div>
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setModalOpen(false)} className="px-4 py-2 rounded-sm border border-[#E5E7EB] text-xs font-semibold">Batal</button>

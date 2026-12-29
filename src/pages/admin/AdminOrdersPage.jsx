@@ -15,6 +15,7 @@ export function AdminOrdersPage() {
   const { hasRole } = useAdminAuthStore();
 
   const [statusFilter, setStatusFilter] = useState('');
+  const [preorderFilter, setPreorderFilter] = useState('');
   const [search, setSearch] = useState('');
   const [selectedOrderId, setSelectedOrderId] = useState(null);
   const [newStatus, setNewStatus] = useState('');
@@ -24,8 +25,14 @@ export function AdminOrdersPage() {
   const [saving, setSaving] = useState(false);
 
   const { data: ordersResp, isLoading } = useQuery({
-    queryKey: ['admin-orders', statusFilter, search],
-    queryFn: () => adminApi.getOrders({ status: statusFilter || undefined, search: search || undefined, per_page: 30 }),
+    queryKey: ['admin-orders', statusFilter, preorderFilter, search],
+    queryFn: () =>
+      adminApi.getOrders({
+        status: statusFilter || undefined,
+        is_preorder: preorderFilter !== '' ? preorderFilter : undefined,
+        search: search || undefined,
+        per_page: 30,
+      }),
   });
 
   const { data: orderDetail, refetch: refetchDetail } = useQuery({
@@ -85,6 +92,11 @@ export function AdminOrdersPage() {
             <option key={k} value={k}>{meta.label}</option>
           ))}
         </select>
+        <select value={preorderFilter} onChange={(e) => setPreorderFilter(e.target.value)} className="rounded-sm border border-[#E5E7EB] px-3.5 py-2 text-sm bg-white">
+          <option value="">Semua Tipe</option>
+          <option value="0">Ready Stock</option>
+          <option value="1">Pre-Order</option>
+        </select>
       </div>
 
       <div className="bg-white border border-[#E5E7EB] rounded-sm overflow-x-auto">
@@ -105,7 +117,16 @@ export function AdminOrdersPage() {
               <tr><td colSpan={7} className="p-6 text-center text-[#5C5F60]">Memuat...</td></tr>
             ) : (ordersResp?.data || []).map((ord) => (
               <tr key={ord.id} className="hover:bg-[#F6F6F6]">
-                <td className="py-3 px-4 font-mono font-semibold text-[#13462E]">{ord.order_number}</td>
+                <td className="py-3 px-4 font-mono font-semibold text-[#13462E]">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span>{ord.order_number}</span>
+                    {ord.is_preorder && (
+                      <span className="px-1.5 py-0.5 rounded-sm bg-[#FFEFD4] text-[#937121] border border-[#C9A24D]/60 font-sans text-[10px] font-semibold uppercase">
+                        PO
+                      </span>
+                    )}
+                  </div>
+                </td>
                 <td className="py-3 px-4">
                   <div className="font-semibold">{ord.customer_name}</div>
                   <div className="text-xs text-[#5C5F60]">{ord.customer_phone}</div>
@@ -148,7 +169,14 @@ export function AdminOrdersPage() {
           <div className="bg-white rounded-sm border border-[#E5E7EB] max-w-3xl w-full p-6 space-y-5 max-h-[92vh] overflow-y-auto">
             <div className="flex items-start justify-between border-b border-[#E5E7EB] pb-3">
               <div>
-                <div className="font-mono text-xl font-semibold text-[#13462E]">{orderDetail.order_number}</div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="font-mono text-xl font-semibold text-[#13462E]">{orderDetail.order_number}</span>
+                  {orderDetail.is_preorder && (
+                    <span className="px-2 py-0.5 rounded-sm bg-[#FFEFD4] text-[#937121] border border-[#C9A24D]/60 text-[10px] font-semibold uppercase">
+                      Pre-Order
+                    </span>
+                  )}
+                </div>
                 <div className="text-xs text-[#5C5F60]">{orderDetail.customer_name} · {orderDetail.customer_phone}</div>
               </div>
               <button type="button" onClick={() => setSelectedOrderId(null)}><X className="w-5 h-5" /></button>
@@ -173,7 +201,14 @@ export function AdminOrdersPage() {
                 <tbody className="divide-y divide-[#E5E7EB]">
                   {(orderDetail.items || []).map((item) => (
                     <tr key={item.id}>
-                      <td className="p-2.5 font-semibold">{item.product_name}</td>
+                      <td className="p-2.5 font-semibold">
+                        <span>{item.product_name}</span>
+                        {item.is_preorder && (
+                          <span className="ml-2 px-1.5 py-0.5 rounded-sm bg-[#FFEFD4] text-[#937121] border border-[#C9A24D]/60 text-[10px] font-semibold uppercase">
+                            PO
+                          </span>
+                        )}
+                      </td>
                       <td className="p-2.5 text-right tabular-nums">{formatRupiah(item.price)}</td>
                       <td className="p-2.5 text-right tabular-nums">{item.quantity}</td>
                       <td className="p-2.5 text-right tabular-nums font-semibold">{formatRupiah(item.subtotal)}</td>

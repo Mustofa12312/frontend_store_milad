@@ -56,11 +56,21 @@ export function CartPage() {
               </Link>
 
               <div className="flex-1 min-w-0">
-                <Link to={`/products/${item.slug}`} className="font-semibold text-[#191C1E] hover:text-[#13462E] line-clamp-1">
-                  {item.name}
-                </Link>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Link to={`/products/${item.slug}`} className="font-semibold text-[#191C1E] hover:text-[#13462E] line-clamp-1">
+                    {item.name}
+                  </Link>
+                  {item.is_preorder && (
+                    <span className="px-2 py-0.5 rounded-sm bg-[#FFEFD4] text-[#937121] border border-[#C9A24D]/60 text-[10px] font-semibold uppercase tracking-wider">
+                      Pre-Order
+                    </span>
+                  )}
+                </div>
                 {item.variant_label && (
                   <p className="text-xs text-[#5C5F60] mt-0.5">{item.variant_label}</p>
+                )}
+                {item.is_preorder && item.preorder_estimate && (
+                  <p className="text-[11px] text-[#937121] mt-0.5">{item.preorder_estimate}</p>
                 )}
                 <p className="text-sm font-semibold text-[#13462E] mt-1 tabular-nums">{formatRupiah(item.price)}</p>
 
