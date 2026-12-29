@@ -10,6 +10,7 @@ export function ProductsPage() {
   useDocumentTitle('Katalog Suvenir', 'Jelajahi seluruh koleksi resmi Milad 2 Abad Pondok Pesantren Panyeppen.');
 
   const [searchParams, setSearchParams] = useSearchParams();
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [searchInput, setSearchInput] = useState(searchParams.get('search') || '');
   const [minPriceInput, setMinPriceInput] = useState(searchParams.get('min_price') || '');
   const [maxPriceInput, setMaxPriceInput] = useState(searchParams.get('max_price') || '');
@@ -75,9 +76,23 @@ export function ProductsPage() {
       </section>
 
       <div className="max-w-[1280px] mx-auto px-6 lg:px-12 py-10">
+        <div className="lg:hidden mb-4">
+          <button
+            type="button"
+            onClick={() => setMobileFilterOpen((v) => !v)}
+            className="w-full flex items-center justify-between px-4 py-2.5 rounded-sm bg-[#F4F5F7] border border-[#E5E7EB] text-xs font-semibold text-[#13462E]"
+          >
+            <span className="inline-flex items-center gap-2">
+              <Filter className="w-4 h-4" />
+              <span>Filter &amp; Pencarian</span>
+            </span>
+            <span>{mobileFilterOpen ? 'Sembunyikan' : 'Tampilkan'}</span>
+          </button>
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Sidebar Filter */}
-          <aside className="lg:col-span-3 space-y-6">
+          <aside className={`${mobileFilterOpen ? 'block' : 'hidden'} lg:block lg:col-span-3 space-y-6`}>
             <form onSubmit={handleFilterSubmit} className="bg-[#F4F5F7] rounded-sm border border-[#E5E7EB] p-5 space-y-5">
               <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
                 <div className="flex items-center gap-2 text-sm font-semibold text-[#13462E]">
@@ -191,9 +206,44 @@ export function ProductsPage() {
           {/* Product Grid */}
           <div className="lg:col-span-9 space-y-6">
             <div className="border-b border-[#E5E7EB] pb-4 flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs sm:text-sm text-[#5C5F60] tabular-nums">
-                Halaman {meta.current_page} dari {meta.last_page}
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs sm:text-sm text-[#5C5F60] tabular-nums">
+                  Halaman {meta.current_page} dari {meta.last_page}
+                </span>
+                {queryParams.category && (
+                  <button
+                    type="button"
+                    onClick={() => updateParam({ category: '' })}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-[#EBF3EA] text-[#13462E] text-[11px] font-semibold"
+                  >
+                    <span>Kategori: {queryParams.category}</span>
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+                {queryParams.availability && (
+                  <button
+                    type="button"
+                    onClick={() => updateParam({ availability: '', preorder: '' })}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-[#FFEFD4] text-[#937121] text-[11px] font-semibold"
+                  >
+                    <span>{queryParams.availability === 'ready' ? 'Ready Stock' : 'Pre-Order'}</span>
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+                {queryParams.search && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchInput('');
+                      updateParam({ search: '' });
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-[#F4F5F7] border border-[#E5E7EB] text-[#191C1E] text-[11px] font-semibold"
+                  >
+                    <span>“{queryParams.search}”</span>
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+              </div>
               <div className="flex items-center gap-2">
                 <label htmlFor="sort" className="text-xs font-semibold text-[#5C5F60]">Urutkan:</label>
                 <select

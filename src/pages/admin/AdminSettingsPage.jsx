@@ -124,9 +124,9 @@ function SettingsEditor({ initialSettings }) {
               <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-sm bg-[#13462E] text-white text-xs font-semibold cursor-pointer hover:bg-[#191C1E]">
                 <Upload className="w-3.5 h-3.5" />
                 <span>{uploadingQris ? 'Mengunggah QRIS...' : 'Unggah Gambar QRIS Resmi'}</span>
-                <input type="file" accept=".jpg,.jpeg,.png,.webp,.svg" disabled={uploadingQris} onChange={handleUploadQris} className="hidden" />
+                <input type="file" accept=".jpg,.jpeg,.png,.webp" disabled={uploadingQris} onChange={handleUploadQris} className="hidden" />
               </label>
-              <p className="text-[11px] text-[#5C5F60] mt-1">Format JPG, PNG, WebP, atau SVG (maks. 5MB).</p>
+              <p className="text-[11px] text-[#5C5F60] mt-1">Format JPG, PNG, atau WebP (maks. 5MB).</p>
             </div>
           </div>
           <div className="md:col-span-4 flex justify-start md:justify-end">

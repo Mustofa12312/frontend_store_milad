@@ -2,9 +2,12 @@ import { Menu, Search, ShoppingBag, Truck, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useCartStore } from '../../stores/useCartStore';
+import { CartDrawer } from '../cart/CartDrawer';
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [showPromoBar, setShowPromoBar] = useState(true);
   const [searchInput, setSearchInput] = useState('');
   const navigate = useNavigate();
   const totalItems = useCartStore((state) => state.items.reduce((sum, item) => sum + item.quantity, 0));
@@ -24,7 +27,27 @@ export function Navbar() {
     }`;
 
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-[#E5E7EB]">
+    <>
+      {showPromoBar && (
+        <div className="bg-[#13462E] text-white text-[11px] sm:text-xs border-b border-[#0f3825]">
+          <div className="max-w-[1280px] mx-auto px-6 lg:px-12 py-2 flex items-center justify-between gap-3">
+            <p className="truncate">
+              <span className="text-[#C9A24D] font-semibold">MILAD 2 ABAD (1826–2026)</span>
+              <span className="mx-2 opacity-50">·</span>
+              <span>Gunakan kode <strong className="font-mono text-[#FFEFD4]">MILAD2ABAD</strong> saat checkout untuk diskon 10%</span>
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowPromoBar(false)}
+              aria-label="Tutup pengumuman"
+              className="text-white/70 hover:text-white shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+      <header className="sticky top-0 z-40 bg-white border-b border-[#E5E7EB]">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-12 h-20 flex items-center justify-between gap-4 lg:gap-8">
         {/* Left: Logo + Compact Navigation Links */}
         <div className="flex items-center gap-8 shrink-0">
@@ -84,16 +107,17 @@ export function Navbar() {
             <span className="text-sm font-semibold hidden xl:inline">Lacak Pesanan</span>
           </Link>
 
-          <Link
-            to="/cart"
-            aria-label="Keranjang belanja"
+          <button
+            type="button"
+            onClick={() => setCartOpen(true)}
+            aria-label="Buka keranjang belanja"
             className="relative inline-flex items-center gap-2 px-3 py-2 bg-white text-[#191C1E] rounded-sm border border-[#E5E7EB] hover:border-[#13462E] hover:text-[#13462E] transition-colors duration-150 ease-out"
           >
             <ShoppingBag className="w-[18px] h-[18px]" />
             <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 bg-[#C9A24D] text-[#191C1E] rounded-full text-xs font-semibold tabular-nums">
               {totalItems}
             </span>
-          </Link>
+          </button>
 
           <button
             type="button"
@@ -145,5 +169,7 @@ export function Navbar() {
         </div>
       )}
     </header>
+    <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+    </>
   );
 }

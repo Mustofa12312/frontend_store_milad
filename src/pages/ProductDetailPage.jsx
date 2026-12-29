@@ -1,9 +1,10 @@
-import { ArrowLeft, Check, Minus, Plus, ShoppingBag, Zap } from 'lucide-react';
+import { ArrowLeft, Check, FileText, Minus, Plus, Share2, ShieldCheck, ShoppingBag, Truck, Zap } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
+import { ProductCard } from '../components/product/ProductCard';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { useProductDetail } from '../hooks/useStoreQueries';
+import { useProductDetail, useProducts } from '../hooks/useStoreQueries';
 import { useCartStore } from '../stores/useCartStore';
 import { formatRupiah } from '../utils/formatters';
 
@@ -13,6 +14,9 @@ export function ProductDetailPage() {
   const addItem = useCartStore((state) => state.addItem);
 
   const { data: product, isLoading, isError } = useProductDetail(slug);
+  const { data: relatedResp } = useProducts(
+    product?.category?.slug ? { category: product.category.slug, per_page: 5 } : { per_page: 4 }
+  );
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedVariantId, setSelectedVariantId] = useState(null);
   const [quantity, setQuantity] = useState(1);
@@ -110,11 +114,11 @@ export function ProductDetailPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
         <div className="lg:col-span-6 space-y-4">
-          <div className="aspect-square rounded-sm overflow-hidden bg-[#F6F6F6] border border-[#E5E7EB] p-6">
+          <div className="aspect-square rounded-sm overflow-hidden bg-[#F6F6F6] border border-[#E5E7EB] p-4 flex items-center justify-center">
             <img
               src={images[safeSelectedImage]?.url || product.primary_image_url}
               alt={product.name}
-              className="w-full h-full object-cover rounded-sm"
+              className="w-full h-full object-contain rounded-sm"
             />
           </div>
           {images.length > 1 && (
@@ -124,11 +128,11 @@ export function ProductDetailPage() {
                   key={img.id || idx}
                   type="button"
                   onClick={() => setSelectedImage(idx)}
-                  className={`aspect-square rounded-sm overflow-hidden bg-[#F6F6F6] border p-1 transition-all ${
+                  className={`aspect-square rounded-sm overflow-hidden bg-[#F6F6F6] border p-1.5 flex items-center justify-center transition-all ${
                     safeSelectedImage === idx ? 'border-[#13462E]' : 'border-[#E5E7EB] opacity-70 hover:opacity-100'
                   }`}
                 >
-                  <img src={img.url} alt={`${product.name} ${idx + 1}`} className="w-full h-full object-cover rounded-sm" />
+                  <img src={img.url} alt={`${product.name} ${idx + 1}`} className="w-full h-full object-contain rounded-sm" />
                 </button>
               ))}
             </div>
@@ -137,10 +141,28 @@ export function ProductDetailPage() {
 
         <div className="lg:col-span-6 space-y-6">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#13462E]">
-              <span>{product.category?.name}</span>
-              <span>·</span>
-              <span className="text-[#5C5F60]">SKU: {activeVariant?.sku || product.sku}</span>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#13462E]">
+                <span>{product.category?.name}</span>
+                <span>·</span>
+                <span className="text-[#5C5F60]">SKU: {activeVariant?.sku || product.sku}</span>
+              </div>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(window.location.href);
+                    toast.success('Tautan produk disalin.');
+                  } catch {
+                    toast.info('Salin tautan dari address bar browser.');
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-[#E5E7EB] text-xs font-semibold text-[#5C5F60] hover:text-[#13462E] hover:border-[#13462E] transition-colors"
+                title="Salin tautan produk"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span>Bagikan</span>
+              </button>
             </div>
             <h1 className="font-heritage text-3xl sm:text-4xl font-semibold text-[#13462E] mt-2 leading-tight">
               {product.name}
@@ -277,9 +299,47 @@ export function ProductDetailPage() {
                 <span>{isPreorderMode ? 'Pre-Order Sekarang' : 'Beli Sekarang'}</span>
               </button>
             </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 border-t border-[#E5E7EB] text-[11px] text-[#5C5F60]">
+              <div className="flex items-center gap-2 bg-[#F4F5F7] rounded-sm px-3 py-2 border border-[#E5E7EB]">
+                <ShieldCheck className="w-4 h-4 text-[#13462E] shrink-0" />
+                <span>Checkout tanpa akun</span>
+              </div>
+              <div className="flex items-center gap-2 bg-[#F4F5F7] rounded-sm px-3 py-2 border border-[#E5E7EB]">
+                <Truck className="w-4 h-4 text-[#13462E] shrink-0" />
+                <span>Ambil stand / ekspedisi</span>
+              </div>
+              <div className="flex items-center gap-2 bg-[#F4F5F7] rounded-sm px-3 py-2 border border-[#E5E7EB]">
+                <FileText className="w-4 h-4 text-[#13462E] shrink-0" />
+                <span>Invoice PDF otomatis</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
+
+      {(() => {
+        const related = (relatedResp?.data || []).filter((item) => item.id !== product.id).slice(0, 4);
+        if (related.length === 0) return null;
+        return (
+          <section className="mt-16 pt-12 border-t border-[#E5E7EB] space-y-6">
+            <div className="flex items-center justify-between gap-4">
+              <h2 className="font-heritage text-2xl font-semibold text-[#13462E]">Koleksi Terkait</h2>
+              <Link
+                to={product.category?.slug ? `/products?category=${product.category.slug}` : '/products'}
+                className="text-xs font-semibold text-[#13462E] hover:underline"
+              >
+                Lihat Semua &rarr;
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+              {related.map((item) => (
+                <ProductCard key={item.id} product={item} />
+              ))}
+            </div>
+          </section>
+        );
+      })()}
     </div>
   );
 }

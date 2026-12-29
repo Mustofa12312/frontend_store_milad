@@ -38,7 +38,7 @@ export function ProductCard({ product }) {
       <div className="space-y-3">
         <Link
           to={`/products/${product.slug}`}
-          className="relative aspect-square bg-[#F6F6F6] rounded-sm border border-[#E5E7EB] overflow-hidden flex items-center justify-center p-5 group-hover:border-[#13462E] transition-colors duration-150 ease-out"
+          className="relative aspect-square bg-[#F6F6F6] rounded-sm border border-[#E5E7EB] overflow-hidden flex items-center justify-center p-3 group-hover:border-[#13462E] transition-colors duration-150 ease-out"
         >
           {canPreorder && (
             <span className="absolute top-2.5 left-2.5 z-10 px-2.5 py-1 bg-[#FFEFD4] text-[#937121] border border-[#C9A24D]/60 rounded-sm text-[11px] font-semibold uppercase tracking-wider">
@@ -61,7 +61,7 @@ export function ProductCard({ product }) {
               src={product.primary_image_url}
               alt={product.name}
               loading="lazy"
-              className="w-full h-full object-cover rounded-sm group-hover:scale-105 transition-transform duration-250 ease-out"
+              className="w-full h-full object-contain rounded-sm group-hover:scale-[1.03] transition-transform duration-250 ease-out"
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-[#5C5F60] font-heritage text-sm">
@@ -123,9 +123,10 @@ export function ProductCard({ product }) {
             disabled={unavailable}
             onClick={handleQuickAdd}
             aria-label={`Tambah ${product.name} ke keranjang`}
-            className="text-[#5C5F60] hover:text-[#13462E] p-1.5 rounded-sm border border-transparent hover:border-[#E5E7EB] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm bg-[#F4F5F7] text-[#13462E] border border-[#E5E7EB] hover:bg-[#13462E] hover:text-white hover:border-[#13462E] disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-[11px] font-semibold"
           >
-            <ShoppingCart className="w-[18px] h-[18px]" />
+            <ShoppingCart className="w-3.5 h-3.5" />
+            <span>{canPreorder ? 'PO' : 'Beli'}</span>
           </button>
         )}
       </footer>

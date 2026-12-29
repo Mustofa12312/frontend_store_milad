@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { AlertCircle, Clock, Download, MessageCircle, Package, Search } from 'lucide-react';
+import { AlertCircle, Check, Clock, Download, MessageCircle, Package, Search } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -74,6 +74,61 @@ function TrackingSearchForm({ initialOrder, initialPhone, loading, onSearch }) {
         </button>
       </div>
     </form>
+  );
+}
+
+function OrderProgressStepper({ order }) {
+  if (['CANCELLED', 'EXPIRED'].includes(order.order_status)) {
+    return null;
+  }
+
+  const stepIndex = (() => {
+    if (order.order_status === 'COMPLETED') return 4;
+    if (['READY_FOR_PICKUP', 'SHIPPED'].includes(order.order_status)) return 3;
+    if (order.order_status === 'PROCESSING') return 2;
+    if (order.payment_status === 'PAID') return 2;
+    return 1;
+  })();
+
+  const steps = [
+    { label: 'Dibuat' },
+    { label: 'Bayar' },
+    { label: 'Diproses' },
+    { label: order.fulfillment_method === 'pickup' ? 'Siap Diambil' : 'Dikirim' },
+    { label: 'Selesai' },
+  ];
+
+  return (
+    <div className="bg-[#F4F5F7] border border-[#E5E7EB] rounded-sm p-4">
+      <div className="grid grid-cols-5 gap-2">
+        {steps.map((step, idx) => {
+          const done = idx <= stepIndex && (idx < stepIndex || order.order_status === 'COMPLETED' || idx === 0);
+          const current = idx === stepIndex && order.order_status !== 'COMPLETED';
+          return (
+            <div key={step.label} className="flex flex-col items-center text-center gap-1.5">
+              <div
+                className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold border transition-colors ${
+                  done
+                    ? 'bg-[#13462E] text-white border-[#13462E]'
+                    : current
+                      ? 'bg-[#C9A24D] text-[#191C1E] border-[#C9A24D]'
+                      : 'bg-white text-[#5C5F60] border-[#E5E7EB]'
+                }`}
+              >
+                {done ? <Check className="w-3.5 h-3.5" /> : idx + 1}
+              </div>
+              <span
+                className={`text-[11px] leading-tight font-semibold ${
+                  done || current ? 'text-[#13462E]' : 'text-[#5C5F60]'
+                }`}
+              >
+                {step.label}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -209,6 +264,8 @@ export function TrackingPage() {
                   )}
                 </div>
               </div>
+
+              <OrderProgressStepper order={order} />
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                 <div className="rounded-sm bg-[#F4F5F7] border border-[#E5E7EB] p-4 space-y-1">
