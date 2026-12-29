@@ -26,6 +26,7 @@ function SettingsEditor({ initialSettings }) {
 
   const trackingEnabled = Boolean(form.order_tracking_enabled ?? true);
   const whatsappCheckoutEnabled = Boolean(form.whatsapp_checkout_enabled ?? true);
+  const promoBannerEnabled = Boolean(form.promo_banner_enabled ?? true);
 
   const handleToggleFeature = async (key, nextValue, messages) => {
     setTogglingKey(key);
@@ -58,6 +59,7 @@ function SettingsEditor({ initialSettings }) {
         ...form,
         order_tracking_enabled: trackingEnabled,
         whatsapp_checkout_enabled: whatsappCheckoutEnabled,
+        promo_banner_enabled: promoBannerEnabled,
         bank_accounts: JSON.stringify(cleanedBanks),
       });
       toast.success('Pengaturan toko & PO berhasil disimpan.');
@@ -93,7 +95,7 @@ function SettingsEditor({ initialSettings }) {
   return (
     <form onSubmit={handleSave} className="space-y-6">
       {/* Feature Toggle Cards (Super Admin Only) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="bg-white border border-[#E5E7EB] rounded-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
@@ -199,6 +201,59 @@ function SettingsEditor({ initialSettings }) {
             <span>{togglingKey === 'whatsapp_checkout_enabled' ? '...' : whatsappCheckoutEnabled ? 'ON' : 'OFF'}</span>
           </button>
         </div>
+
+        <div className="bg-white border border-[#E5E7EB] rounded-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="font-heritage text-lg font-semibold text-[#13462E]">
+                Banner Promo Atas
+              </h2>
+              <span
+                className={`px-2 py-0.5 rounded-sm text-[11px] font-semibold uppercase border ${
+                  promoBannerEnabled
+                    ? 'bg-[#EBF3EA] text-[#13462E] border-[#13462E]/25'
+                    : 'bg-stone-100 text-stone-600 border-stone-300'
+                }`}
+              >
+                {promoBannerEnabled ? 'Aktif' : 'Nonaktif'}
+              </span>
+            </div>
+            <p className="text-xs text-[#5C5F60]">
+              Tampilkan teks promo kode voucher di bar paling atas storefront.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={promoBannerEnabled}
+            disabled={togglingKey === 'promo_banner_enabled'}
+            onClick={() =>
+              handleToggleFeature('promo_banner_enabled', !promoBannerEnabled, {
+                on: 'Banner Promo Atas diaktifkan.',
+                off: 'Banner Promo Atas dinonaktifkan.',
+              })
+            }
+            className={`inline-flex items-center gap-2.5 px-4 py-2 rounded-sm border text-xs font-semibold shrink-0 transition-colors ${
+              promoBannerEnabled
+                ? 'bg-[#13462E] text-white border-[#13462E] hover:bg-[#191C1E]'
+                : 'bg-white text-[#191C1E] border-[#E5E7EB] hover:border-[#13462E]'
+            } disabled:opacity-50`}
+          >
+            <span
+              className={`w-8 h-4 rounded-full relative transition-colors ${
+                promoBannerEnabled ? 'bg-[#C9A24D]' : 'bg-stone-300'
+              }`}
+            >
+              <span
+                className={`w-3 h-3 rounded-full bg-white absolute top-0.5 transition-all ${
+                  promoBannerEnabled ? 'left-[18px]' : 'left-0.5'
+                }`}
+              />
+            </span>
+            <span>{togglingKey === 'promo_banner_enabled' ? '...' : promoBannerEnabled ? 'ON' : 'OFF'}</span>
+          </button>
+        </div>
       </div>
 
       <div className="bg-white border border-[#E5E7EB] rounded-sm p-6 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
@@ -225,6 +280,14 @@ function SettingsEditor({ initialSettings }) {
         <div className="md:col-span-2">
           <label className="block text-xs font-semibold mb-1">Lokasi Pengambilan (Pickup)</label>
           <input value={form.pickup_location_info || ''} onChange={(e) => setForm({ ...form, pickup_location_info: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
+        </div>
+        <div>
+          <label className="block text-xs font-semibold mb-1">Label Banner Promo</label>
+          <input value={form.promo_banner_label || ''} onChange={(e) => setForm({ ...form, promo_banner_label: e.target.value })} placeholder="MILAD 2 ABAD (1826–2026)" className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
+        </div>
+        <div>
+          <label className="block text-xs font-semibold mb-1">Teks Banner Promo</label>
+          <input value={form.promo_banner_text || ''} onChange={(e) => setForm({ ...form, promo_banner_text: e.target.value })} placeholder="Gunakan kode MILAD2ABAD saat checkout untuk diskon 10%" className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
         </div>
       </div>
 

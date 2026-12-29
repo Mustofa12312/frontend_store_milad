@@ -8,9 +8,13 @@ import { CartDrawer } from '../cart/CartDrawer';
 export function Navbar() {
   const { data: config } = useStoreConfig();
   const trackingEnabled = config?.order_tracking_enabled !== false;
+  const promoBannerEnabled = config?.promo_banner_enabled !== false;
+  const promoBannerLabel = config?.promo_banner_label || 'MILAD 2 ABAD (1826–2026)';
+  const promoBannerText =
+    config?.promo_banner_text || 'Gunakan kode MILAD2ABAD saat checkout untuk diskon 10%';
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
-  const [showPromoBar, setShowPromoBar] = useState(true);
+  const [dismissedPromoBar, setDismissedPromoBar] = useState(false);
   const [searchInput, setSearchInput] = useState('');
   const navigate = useNavigate();
   const totalItems = useCartStore((state) => state.items.reduce((sum, item) => sum + item.quantity, 0));
@@ -31,17 +35,21 @@ export function Navbar() {
 
   return (
     <>
-      {showPromoBar && (
+      {promoBannerEnabled && !dismissedPromoBar && promoBannerText && (
         <div className="bg-[#13462E] text-white text-[11px] sm:text-xs border-b border-[#0f3825]">
           <div className="max-w-[1280px] mx-auto px-6 lg:px-12 py-2 flex items-center justify-between gap-3">
             <p className="truncate">
-              <span className="text-[#C9A24D] font-semibold">MILAD 2 ABAD (1826–2026)</span>
-              <span className="mx-2 opacity-50">·</span>
-              <span>Gunakan kode <strong className="font-mono text-[#FFEFD4]">MILAD2ABAD</strong> saat checkout untuk diskon 10%</span>
+              {promoBannerLabel && (
+                <>
+                  <span className="text-[#C9A24D] font-semibold">{promoBannerLabel}</span>
+                  <span className="mx-2 opacity-50">·</span>
+                </>
+              )}
+              <span>{promoBannerText}</span>
             </p>
             <button
               type="button"
-              onClick={() => setShowPromoBar(false)}
+              onClick={() => setDismissedPromoBar(true)}
               aria-label="Tutup pengumuman"
               className="text-white/70 hover:text-white shrink-0"
             >
