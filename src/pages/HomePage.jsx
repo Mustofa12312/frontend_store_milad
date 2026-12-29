@@ -6,7 +6,7 @@ import { ProductCard } from '../components/product/ProductCard';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useBestSellers, useCategories, useFeaturedProducts, useProducts } from '../hooks/useStoreQueries';
 
-const FALLBACK_HERO_IMG = '/storage/products/koko-heritage-milad-2-abad-1.svg';
+const FALLBACK_HERO_IMG = '/storage/produk/peci-2-abad-rawat-cipta.jpeg';
 
 export function HomePage() {
   useDocumentTitle(
@@ -27,9 +27,9 @@ export function HomePage() {
     const items = (featured || []).slice(0, 3);
     if (items.length === 0) {
       return [
-        { num: '01', img: FALLBACK_HERO_IMG, alt: 'Koleksi resmi Milad 2 Abad Panyeppen', slug: '' },
-        { num: '02', img: '/storage/products/buku-sejarah-2-abad-panyeppen-1.svg', alt: 'Buku Sejarah 2 Abad Panyeppen', slug: '' },
-        { num: '03', img: '/storage/products/hampers-eksklusif-alumni-milad-2-abad-1.svg', alt: 'Hampers Eksklusif Alumni', slug: '' },
+        { num: '01', img: '/storage/produk/peci-2-abad-rawat-cipta.jpeg', alt: 'Peci Songkok Beludru 2 Abad Rawat Cipta', slug: 'peci-songkok-beludru-emblem-2-abad' },
+        { num: '02', img: '/storage/produk/kaos-rawat-cipta-navy-detail.jpeg', alt: 'Kaos Heritage Rawat Cipta Navy', slug: 'kaos-heritage-rawat-cipta-navy' },
+        { num: '03', img: '/storage/produk/kaos-rawat-cipta-putih.jpeg', alt: 'Kaos Heritage Rawat Cipta Putih Masjid', slug: 'kaos-heritage-rawat-cipta-putih' },
       ];
     }
     return items.map((item, idx) => ({
@@ -61,9 +61,6 @@ export function HomePage() {
     (activeTab === 'terbaru' && loadingLatest) ||
     (activeTab === 'terlaris' && loadingBest) ||
     (activeTab === 'paket' && (loadingBundling || loadingLatest));
-
-  const busanaCat = (categories || []).find((c) => c.slug === 'busana-peci');
-  const bundlingCat = (categories || []).find((c) => c.slug === 'paket-bundling');
 
   return (
     <div className="bg-white">
@@ -246,7 +243,7 @@ export function HomePage() {
             {/* Left Banner: Edisi Busana & Peci */}
             <article className="relative h-80 sm:h-96 rounded-sm overflow-hidden group">
               <img
-                src={busanaCat?.image_url || '/storage/categories/busana-peci.svg'}
+                src="/storage/produk/kaos-rawat-cipta-hitam-detail.jpeg"
                 alt="Edisi Busana & Peci Panyeppen Heritage"
                 loading="lazy"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-250 ease-out"
@@ -260,7 +257,7 @@ export function HomePage() {
                   Edisi Busana &amp; Peci
                 </h3>
                 <p className="text-sm text-white/90 max-w-xs">
-                  Koko katun linen &amp; songkok beludru bordir benang emas.
+                  Kaos Rawat Cipta &amp; songkok beludru resmi Milad 2 Abad Panyeppen.
                 </p>
                 <div className="pt-2">
                   <Link
@@ -276,7 +273,7 @@ export function HomePage() {
             {/* Right Banner: Paket Bundling Milad */}
             <article className="relative h-80 sm:h-96 rounded-sm overflow-hidden group">
               <img
-                src={bundlingCat?.image_url || '/storage/categories/paket-bundling.svg'}
+                src="/storage/produk/kaos-rawat-cipta-putih.jpeg"
                 alt="Paket Bundling Milad 2 Abad Panyeppen"
                 loading="lazy"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-250 ease-out"
