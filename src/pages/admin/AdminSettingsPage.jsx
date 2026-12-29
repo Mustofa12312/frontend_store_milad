@@ -21,7 +21,26 @@ function SettingsEditor({ initialSettings }) {
   const [banks, setBanks] = useState(() => parseBankAccounts(initialSettings.bank_accounts));
   const [qrisPreview, setQrisPreview] = useState(initialSettings.qris_image_url || '');
   const [uploadingQris, setUploadingQris] = useState(false);
+  const [togglingTracking, setTogglingTracking] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  const trackingEnabled = Boolean(form.order_tracking_enabled ?? true);
+
+  const handleToggleTracking = async () => {
+    const nextValue = !trackingEnabled;
+    setTogglingTracking(true);
+    try {
+      await adminApi.updateSettings({ order_tracking_enabled: nextValue });
+      setForm({ ...form, order_tracking_enabled: nextValue });
+      toast.success(nextValue ? 'Fitur Lacak Pesanan diaktifkan.' : 'Fitur Lacak Pesanan dinonaktifkan.');
+      qc.invalidateQueries({ queryKey: ['admin-settings'] });
+      qc.invalidateQueries({ queryKey: ['store-config'] });
+    } catch (err) {
+      toast.error(extractApiError(err));
+    } finally {
+      setTogglingTracking(false);
+    }
+  };
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -37,6 +56,7 @@ function SettingsEditor({ initialSettings }) {
 
       await adminApi.updateSettings({
         ...form,
+        order_tracking_enabled: trackingEnabled,
         bank_accounts: JSON.stringify(cleanedBanks),
       });
       toast.success('Pengaturan toko & PO berhasil disimpan.');
@@ -71,6 +91,55 @@ function SettingsEditor({ initialSettings }) {
 
   return (
     <form onSubmit={handleSave} className="space-y-6">
+      {/* Feature Toggle Card (Super Admin Only) */}
+      <div className="bg-white border border-[#E5E7EB] rounded-sm p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <h2 className="font-heritage text-lg font-semibold text-[#13462E]">
+              Fitur Lacak Pesanan Publik (/tracking)
+            </h2>
+            <span
+              className={`px-2 py-0.5 rounded-sm text-[11px] font-semibold uppercase border ${
+                trackingEnabled
+                  ? 'bg-[#EBF3EA] text-[#13462E] border-[#13462E]/25'
+                  : 'bg-stone-100 text-stone-600 border-stone-300'
+              }`}
+            >
+              {trackingEnabled ? 'Aktif' : 'Nonaktif'}
+            </span>
+          </div>
+          <p className="text-xs text-[#5C5F60]">
+            Jika dimatikan, menu &amp; halaman Lacak Pesanan tidak bisa diakses pembeli di storefront (tetap bisa dihubungi lewat WhatsApp Panitia).
+          </p>
+        </div>
+
+        <button
+          type="button"
+          role="switch"
+          aria-checked={trackingEnabled}
+          disabled={togglingTracking}
+          onClick={handleToggleTracking}
+          className={`inline-flex items-center gap-2.5 px-4 py-2 rounded-sm border text-xs font-semibold shrink-0 transition-colors ${
+            trackingEnabled
+              ? 'bg-[#13462E] text-white border-[#13462E] hover:bg-[#191C1E]'
+              : 'bg-white text-[#191C1E] border-[#E5E7EB] hover:border-[#13462E]'
+          } disabled:opacity-50`}
+        >
+          <span
+            className={`w-8 h-4 rounded-full relative transition-colors ${
+              trackingEnabled ? 'bg-[#C9A24D]' : 'bg-stone-300'
+            }`}
+          >
+            <span
+              className={`w-3 h-3 rounded-full bg-white absolute top-0.5 transition-all ${
+                trackingEnabled ? 'left-[18px]' : 'left-0.5'
+              }`}
+            />
+          </span>
+          <span>{togglingTracking ? 'Menyimpan...' : trackingEnabled ? 'ON — Aktif' : 'OFF — Nonaktif'}</span>
+        </button>
+      </div>
+
       <div className="bg-white border border-[#E5E7EB] rounded-sm p-6 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
         <div>
           <label className="block text-xs font-semibold mb-1">Nama Toko *</label>

@@ -45,7 +45,7 @@ export function PaymentInstructions({ order, phone, onProofUploaded }) {
       toast.success(res.message || 'Bukti pembayaran berhasil diunggah.');
       setSelectedFile(null);
       setNotes('');
-      onProofUploaded?.();
+      onProofUploaded?.(res.data);
     } catch (err) {
       toast.error(extractApiError(err));
     } finally {

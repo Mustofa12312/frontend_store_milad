@@ -26,8 +26,20 @@ export function OrderSuccessPage() {
   const [order, setOrder] = useState(initialData?.order || null);
   const phone = initialData?.phone || '';
 
-  const refreshOrder = async () => {
+  const refreshOrder = async (proofResult = null) => {
     if (!order?.order_number || !phone) return;
+    if (config?.order_tracking_enabled === false) {
+      if (proofResult) {
+        const updated = {
+          ...order,
+          order_status: proofResult.order_status || order.order_status,
+          payment_status: proofResult.payment_status || order.payment_status,
+        };
+        setOrder(updated);
+        sessionStorage.setItem('panyeppen_last_order', JSON.stringify({ order: updated, phone }));
+      }
+      return;
+    }
     try {
       const fresh = await storeApi.trackOrder(order.order_number, phone);
       setOrder(fresh);
@@ -41,12 +53,16 @@ export function OrderSuccessPage() {
     return (
       <div className="max-w-2xl mx-auto px-6 py-20 text-center space-y-4">
         <h1 className="font-heritage text-2xl font-semibold text-[#13462E]">Data Pesanan Tidak Ditemukan</h1>
-        <p className="text-sm text-[#5C5F60]">Silakan lacak pesanan Anda menggunakan nomor pesanan dan nomor WhatsApp.</p>
+        <p className="text-sm text-[#5C5F60]">
+          {config?.order_tracking_enabled === false
+            ? 'Silakan hubungi WhatsApp Panitia atau kembali ke katalog.'
+            : 'Silakan lacak pesanan Anda menggunakan nomor pesanan dan nomor WhatsApp.'}
+        </p>
         <Link
-          to="/tracking"
+          to={config?.order_tracking_enabled === false ? '/products' : '/tracking'}
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-[#C9A24D] border border-[#C9A24D] text-[#191C1E] text-sm font-semibold"
         >
-          <Search className="w-4 h-4" /> Lacak Pesanan
+          <Search className="w-4 h-4" /> {config?.order_tracking_enabled === false ? 'Kembali ke Katalog' : 'Lacak Pesanan'}
         </Link>
       </div>
     );
@@ -98,13 +114,15 @@ export function OrderSuccessPage() {
               <span>Unduh Invoice PDF</span>
             </a>
           )}
-          <Link
-            to={`/tracking?order=${encodeURIComponent(order.order_number)}&phone=${encodeURIComponent(phone)}`}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-[#C9A24D] border border-[#C9A24D] text-[#191C1E] text-sm font-semibold hover:bg-[#FFEFD4]"
-          >
-            <Search className="w-4 h-4" />
-            <span>Halaman Lacak Pesanan</span>
-          </Link>
+          {config?.order_tracking_enabled !== false && (
+            <Link
+              to={`/tracking?order=${encodeURIComponent(order.order_number)}&phone=${encodeURIComponent(phone)}`}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-[#C9A24D] border border-[#C9A24D] text-[#191C1E] text-sm font-semibold hover:bg-[#FFEFD4]"
+            >
+              <Search className="w-4 h-4" />
+              <span>Halaman Lacak Pesanan</span>
+            </Link>
+          )}
           {config?.store_whatsapp && (
             <a
               href={`https://wa.me/${config.store_whatsapp}?text=${encodeURIComponent(

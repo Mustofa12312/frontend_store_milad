@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { LoadingGrid } from '../components/common/LoadingGrid';
 import { ProductCard } from '../components/product/ProductCard';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { useBestSellers, useCategories, useFeaturedProducts, useProducts } from '../hooks/useStoreQueries';
+import { useBestSellers, useCategories, useFeaturedProducts, useProducts, useStoreConfig } from '../hooks/useStoreQueries';
 import { formatRupiah } from '../utils/formatters';
 
 const FALLBACK_HERO_IMG = '/storage/produk/peci-2-abad-rawat-cipta.jpeg';
@@ -19,6 +19,7 @@ export function HomePage() {
   const [heroPaused, setHeroPaused] = useState(false);
   const [activeTab, setActiveTab] = useState('terbaru');
 
+  const { data: config } = useStoreConfig();
   const { data: categories, isLoading: loadingCats } = useCategories();
   const { data: featured } = useFeaturedProducts();
   const { data: bestSellers, isLoading: loadingBest } = useBestSellers();
@@ -136,13 +137,15 @@ export function HomePage() {
                   <span>Jelajahi Katalog</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
-                <Link
-                  to="/tracking"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-white text-[#13462E] rounded-sm border border-[#E5E7EB] hover:border-[#13462E] transition-colors duration-150 ease-out text-sm font-semibold"
-                >
-                  <Truck className="w-4 h-4" />
-                  <span>Lacak Pesanan</span>
-                </Link>
+                {config?.order_tracking_enabled !== false && (
+                  <Link
+                    to="/tracking"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-white text-[#13462E] rounded-sm border border-[#E5E7EB] hover:border-[#13462E] transition-colors duration-150 ease-out text-sm font-semibold"
+                  >
+                    <Truck className="w-4 h-4" />
+                    <span>Lacak Pesanan</span>
+                  </Link>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-xs text-[#5C5F60]">

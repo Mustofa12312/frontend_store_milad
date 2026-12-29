@@ -37,9 +37,11 @@ export function Footer() {
           <Link to="/products" className="text-[#5C5F60] hover:text-[#13462E] transition-colors">
             Katalog
           </Link>
-          <Link to="/tracking" className="text-[#5C5F60] hover:text-[#13462E] transition-colors">
-            Lacak Pesanan
-          </Link>
+          {config?.order_tracking_enabled !== false && (
+            <Link to="/tracking" className="text-[#5C5F60] hover:text-[#13462E] transition-colors">
+              Lacak Pesanan
+            </Link>
+          )}
           <button
             type="button"
             onClick={scrollToTop}

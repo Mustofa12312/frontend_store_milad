@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { AlertCircle, Check, Clock, Download, MessageCircle, Package, Search } from 'lucide-react';
+import { AlertCircle, Check, Clock, Download, MessageCircle, Package, Search, ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PaymentInstructions } from '../components/checkout/PaymentInstructions';
 import { OrderStatusBadge, PaymentStatusBadge } from '../components/common/StatusBadge';
@@ -140,6 +140,7 @@ export function TrackingPage() {
   const queryOrder = searchParams.get('order') || '';
   const queryPhone = searchParams.get('phone') || '';
   const [lastOrder] = useState(() => getSavedLastOrder());
+  const trackingEnabled = config?.order_tracking_enabled !== false;
 
   const {
     data: order,
@@ -157,13 +158,49 @@ export function TrackingPage() {
         throw err;
       }
     },
-    enabled: Boolean(queryOrder && queryPhone),
+    enabled: Boolean(trackingEnabled && queryOrder && queryPhone),
     retry: false,
   });
 
   const handleSearch = (nextOrder, nextPhone) => {
     setSearchParams({ order: nextOrder, phone: nextPhone });
   };
+
+  if (!trackingEnabled) {
+    return (
+      <div className="max-w-2xl mx-auto px-6 py-20 text-center space-y-5">
+        <div className="w-16 h-16 rounded-sm bg-[#F4F5F7] border border-[#E5E7EB] text-[#937121] flex items-center justify-center mx-auto">
+          <ShieldAlert className="w-7 h-7" />
+        </div>
+        <div className="space-y-2">
+          <h1 className="font-heritage text-2xl sm:text-3xl font-semibold text-[#13462E]">
+            Fitur Lacak Pesanan Sedang Dinonaktifkan
+          </h1>
+          <p className="text-sm text-[#5C5F60]">
+            Untuk sementara pengecekan status pesanan melalui halaman publik sedang dimatikan oleh panitia. Silakan hubungi WhatsApp Panitia untuk menanyakan status pesanan Anda.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          {config?.store_whatsapp && (
+            <a
+              href={`https://wa.me/${config.store_whatsapp}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-[#13462E] text-white text-sm font-semibold hover:bg-[#191C1E]"
+            >
+              <MessageCircle className="w-4 h-4" /> Hubungi WhatsApp Panitia
+            </a>
+          )}
+          <Link
+            to="/products"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-[#C9A24D] border border-[#C9A24D] text-[#191C1E] text-sm font-semibold hover:bg-[#FFEFD4]"
+          >
+            Lihat Katalog
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-white">

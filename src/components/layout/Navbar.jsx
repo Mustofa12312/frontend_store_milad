@@ -1,10 +1,13 @@
 import { Menu, Search, ShoppingBag, Truck, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useStoreConfig } from '../../hooks/useStoreQueries';
 import { useCartStore } from '../../stores/useCartStore';
 import { CartDrawer } from '../cart/CartDrawer';
 
 export function Navbar() {
+  const { data: config } = useStoreConfig();
+  const trackingEnabled = config?.order_tracking_enabled !== false;
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [showPromoBar, setShowPromoBar] = useState(true);
@@ -68,7 +71,7 @@ export function Navbar() {
           <nav aria-label="Navigasi Utama" className="hidden lg:flex items-center gap-6">
             <NavLink to="/" className={navClass} end>Beranda</NavLink>
             <NavLink to="/products" className={navClass}>Katalog</NavLink>
-            <NavLink to="/tracking" className={navClass}>Lacak Pesanan</NavLink>
+            {trackingEnabled && <NavLink to="/tracking" className={navClass}>Lacak Pesanan</NavLink>}
           </nav>
         </div>
 
@@ -99,13 +102,15 @@ export function Navbar() {
 
         {/* Right: Clean Utility Links */}
         <div className="flex items-center gap-3 sm:gap-5 shrink-0">
-          <Link
-            to="/tracking"
-            className="hidden sm:inline-flex items-center gap-2 text-[#5C5F60] hover:text-[#13462E] transition-colors duration-150 ease-out"
-          >
-            <Truck className="w-[18px] h-[18px]" />
-            <span className="text-sm font-semibold hidden xl:inline">Lacak Pesanan</span>
-          </Link>
+          {trackingEnabled && (
+            <Link
+              to="/tracking"
+              className="hidden sm:inline-flex items-center gap-2 text-[#5C5F60] hover:text-[#13462E] transition-colors duration-150 ease-out"
+            >
+              <Truck className="w-[18px] h-[18px]" />
+              <span className="text-sm font-semibold hidden xl:inline">Lacak Pesanan</span>
+            </Link>
+          )}
 
           <button
             type="button"
@@ -162,9 +167,11 @@ export function Navbar() {
             <NavLink to="/products" onClick={() => setMobileOpen(false)} className="text-sm font-semibold text-[#191C1E]">
               Katalog
             </NavLink>
-            <NavLink to="/tracking" onClick={() => setMobileOpen(false)} className="text-sm font-semibold text-[#191C1E]">
-              Lacak Pesanan
-            </NavLink>
+            {trackingEnabled && (
+              <NavLink to="/tracking" onClick={() => setMobileOpen(false)} className="text-sm font-semibold text-[#191C1E]">
+                Lacak Pesanan
+              </NavLink>
+            )}
           </nav>
         </div>
       )}
