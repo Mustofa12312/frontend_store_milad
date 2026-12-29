@@ -36,6 +36,44 @@ export function isValidWhatsApp(phone) {
   return /^628[1-9][0-9]{7,11}$/.test(normalizeWhatsApp(phone));
 }
 
+export function buildOrderWhatsAppUrl(storeWhatsapp, order, extra = {}) {
+  if (!storeWhatsapp || !order) return '';
+  const target = normalizeWhatsApp(storeWhatsapp);
+  if (!target) return '';
+
+  const lines = [
+    `Assalamu'alaikum Panitia *Panyeppen Heritage Store*,`,
+    `Saya ingin memesan suvenir Milad 2 Abad:`,
+    ``,
+    `*No. Pesanan:* ${order.order_number}${order.is_preorder ? ' [PRE-ORDER]' : ''}`,
+    `*Nama:* ${order.customer_name}`,
+    extra.customerPhone ? `*No. WA:* ${extra.customerPhone}` : null,
+    `*Pengambilan:* ${order.fulfillment_label || (order.fulfillment_method === 'pickup' ? 'Ambil di Lokasi' : 'Kirim Ekspedisi')}`,
+    order.fulfillment_method === 'shipping' && extra.shippingAddress
+      ? `*Alamat:* ${extra.shippingAddress}`
+      : null,
+    ``,
+    `*Daftar Produk:*`,
+    ...(order.items || []).map((item, idx) => {
+      const variantText = item.variant_snapshot
+        ? ` (${Object.entries(item.variant_snapshot).map(([k, v]) => `${k}: ${v}`).join(', ')})`
+        : '';
+      const poTag = item.is_preorder ? ' [Pre-Order]' : '';
+      return `${idx + 1}. ${item.product_name}${variantText}${poTag} — ${item.quantity}x = ${formatRupiah(item.subtotal)}`;
+    }),
+    ``,
+    `Subtotal: ${formatRupiah(order.subtotal)}`,
+    Number(order.discount_total) > 0 ? `Diskon${order.coupon_code ? ` (${order.coupon_code})` : ''}: -${formatRupiah(order.discount_total)}` : null,
+    `Ongkir: ${Number(order.shipping_cost) > 0 ? formatRupiah(order.shipping_cost) : 'Gratis'}`,
+    `*Total Tagihan:* ${formatRupiah(order.grand_total)}`,
+    extra.notes ? `*Catatan:* ${extra.notes}` : null,
+    ``,
+    `Mohon arahan konfirmasi pembayarannya. Terima kasih.`,
+  ].filter((line) => line !== null);
+
+  return `https://wa.me/${target}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+
 export const ORDER_STATUS_META = {
   PENDING_PAYMENT: { label: 'Menunggu Pembayaran', badge: 'bg-amber-100 text-amber-800 border-amber-200' },
   WAITING_VERIFICATION: { label: 'Menunggu Verifikasi', badge: 'bg-sky-100 text-sky-800 border-sky-200' },

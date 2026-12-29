@@ -1,11 +1,13 @@
-import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
+import { ArrowRight, MessageCircle, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useStoreConfig } from '../hooks/useStoreQueries';
 import { useCartStore } from '../stores/useCartStore';
 import { formatRupiah } from '../utils/formatters';
 
 export function CartPage() {
   useDocumentTitle('Keranjang Belanja');
+  const { data: config } = useStoreConfig();
 
   const items = useCartStore((state) => state.items);
   const updateQuantity = useCartStore((state) => state.updateQuantity);
@@ -137,6 +139,15 @@ export function CartPage() {
               <span>Lanjut ke Checkout</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
+            {config?.whatsapp_checkout_enabled !== false && (
+              <Link
+                to="/checkout?via=whatsapp"
+                className="w-full inline-flex items-center justify-center gap-2 py-3 px-6 rounded-sm bg-[#13462E] border border-[#13462E] text-white font-semibold text-sm hover:bg-[#191C1E] transition-colors"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>Beli Lewat WhatsApp</span>
+              </Link>
+            )}
           </div>
         </div>
       </div>

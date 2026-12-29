@@ -1,10 +1,10 @@
-import { ArrowLeft, Check, FileText, Minus, Plus, Share2, ShieldCheck, ShoppingBag, Truck, Zap } from 'lucide-react';
+import { ArrowLeft, Check, FileText, MessageCircle, Minus, Plus, Share2, ShieldCheck, ShoppingBag, Truck, Zap } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ProductCard } from '../components/product/ProductCard';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { useProductDetail, useProducts } from '../hooks/useStoreQueries';
+import { useProductDetail, useProducts, useStoreConfig } from '../hooks/useStoreQueries';
 import { useCartStore } from '../stores/useCartStore';
 import { formatRupiah } from '../utils/formatters';
 
@@ -13,6 +13,7 @@ export function ProductDetailPage() {
   const navigate = useNavigate();
   const addItem = useCartStore((state) => state.addItem);
 
+  const { data: config } = useStoreConfig();
   const { data: product, isLoading, isError } = useProductDetail(slug);
   const { data: relatedResp } = useProducts(
     product?.category?.slug ? { category: product.category.slug, per_page: 5 } : { per_page: 4 }
@@ -76,7 +77,7 @@ export function ProductDetailPage() {
   const safeSelectedImage = selectedImage < images.length ? selectedImage : 0;
   const safeQuantity = Math.min(Math.max(1, quantity), Math.max(1, maxOrderQty));
 
-  const handleAdd = (goToCheckout = false) => {
+  const handleAdd = (destination = null) => {
     if (variants.length > 0 && !activeVariant) {
       toast.error('Pilih varian terlebih dahulu.');
       return;
@@ -91,8 +92,10 @@ export function ProductDetailPage() {
         ? `Pre-Order ${product.name} ditambahkan ke keranjang.`
         : `${product.name} ditambahkan ke keranjang.`
     );
-    if (goToCheckout) {
+    if (destination === 'checkout') {
       navigate('/checkout');
+    } else if (destination === 'whatsapp') {
+      navigate('/checkout?via=whatsapp');
     }
   };
 
@@ -283,7 +286,7 @@ export function ProductDetailPage() {
               <button
                 type="button"
                 disabled={maxOrderQty <= 0}
-                onClick={() => handleAdd(false)}
+                onClick={() => handleAdd(null)}
                 className="inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-sm bg-white border border-[#13462E] text-[#13462E] font-semibold text-sm hover:bg-[#EBF3EA] disabled:opacity-40 transition-colors"
               >
                 <ShoppingBag className="w-4 h-4" />
@@ -292,13 +295,25 @@ export function ProductDetailPage() {
               <button
                 type="button"
                 disabled={maxOrderQty <= 0}
-                onClick={() => handleAdd(true)}
+                onClick={() => handleAdd('checkout')}
                 className="inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-sm bg-[#C9A24D] border border-[#C9A24D] text-[#191C1E] font-semibold text-sm hover:bg-[#FFEFD4] disabled:opacity-40 transition-colors"
               >
                 <Zap className="w-4 h-4" />
                 <span>{isPreorderMode ? 'Pre-Order Sekarang' : 'Beli Sekarang'}</span>
               </button>
             </div>
+
+            {config?.whatsapp_checkout_enabled !== false && (
+              <button
+                type="button"
+                disabled={maxOrderQty <= 0}
+                onClick={() => handleAdd('whatsapp')}
+                className="w-full inline-flex items-center justify-center gap-2 py-3 px-6 rounded-sm bg-[#13462E] border border-[#13462E] text-white font-semibold text-sm hover:bg-[#191C1E] disabled:opacity-40 transition-colors"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>{isPreorderMode ? 'Pre-Order via WhatsApp' : 'Beli Lewat WhatsApp'}</span>
+              </button>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 border-t border-[#E5E7EB] text-[11px] text-[#5C5F60]">
               <div className="flex items-center gap-2 bg-[#F4F5F7] rounded-sm px-3 py-2 border border-[#E5E7EB]">

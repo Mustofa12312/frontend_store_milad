@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Lock, MapPin, ShieldCheck, Tag, Truck } from 'lucide-react';
+import { Lock, MapPin, MessageCircle, ShieldCheck, Tag, Truck } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -10,7 +10,7 @@ import { useStoreConfig } from '../hooks/useStoreQueries';
 import { extractApiError } from '../services/api';
 import { storeApi } from '../services/storeApi';
 import { useCartStore } from '../stores/useCartStore';
-import { formatRupiah, isValidWhatsApp } from '../utils/formatters';
+import { buildOrderWhatsAppUrl, formatRupiah, isValidWhatsApp } from '../utils/formatters';
 
 const checkoutSchema = z
   .object({
@@ -21,7 +21,7 @@ const checkoutSchema = z
     email: z.string().email('Format email tidak valid').optional().or(z.literal('')),
     fulfillment_method: z.enum(['pickup', 'shipping']),
     shipping_address: z.string().optional(),
-    payment_method: z.enum(['bank_transfer', 'qris']),
+    payment_method: z.enum(['bank_transfer', 'qris', 'whatsapp']),
     notes: z.string().max(500).optional(),
   })
   .superRefine((data, ctx) => {
@@ -39,10 +39,13 @@ const checkoutSchema = z
 export function CheckoutPage() {
   useDocumentTitle('Checkout Tamu');
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const items = useCartStore((state) => state.items);
   const clearCart = useCartStore((state) => state.clearCart);
   const { data: config } = useStoreConfig();
+  const whatsappEnabled = config?.whatsapp_checkout_enabled !== false;
+  const preferWhatsapp = searchParams.get('via') === 'whatsapp' && whatsappEnabled;
 
   const [couponInput, setCouponInput] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState(null);
@@ -63,12 +66,13 @@ export function CheckoutPage() {
       email: '',
       fulfillment_method: 'pickup',
       shipping_address: '',
-      payment_method: 'bank_transfer',
+      payment_method: preferWhatsapp ? 'whatsapp' : 'bank_transfer',
       notes: '',
     },
   });
 
   const fulfillmentMethod = useWatch({ control, name: 'fulfillment_method' });
+  const selectedPaymentMethod = useWatch({ control, name: 'payment_method' });
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const discountTotal = appliedCoupon ? Number(appliedCoupon.discount_amount) : 0;
   const shippingCost = fulfillmentMethod === 'shipping' ? Number(config?.shipping_flat_rate || 25000) : 0;
@@ -111,7 +115,10 @@ export function CheckoutPage() {
         },
         fulfillment_method: values.fulfillment_method,
         shipping_address: values.fulfillment_method === 'shipping' ? values.shipping_address : null,
-        payment_method: values.payment_method,
+        payment_method:
+          values.payment_method === 'whatsapp' && !whatsappEnabled
+            ? 'bank_transfer'
+            : values.payment_method,
         coupon_code: appliedCoupon?.code || null,
         notes: values.notes || null,
         items: items.map((item) => ({
@@ -123,14 +130,27 @@ export function CheckoutPage() {
 
       const res = await storeApi.checkout(payload, idempotencyKey);
       const order = res.data.order;
+      const waUrl =
+        payload.payment_method === 'whatsapp'
+          ? buildOrderWhatsAppUrl(config?.store_whatsapp, order, {
+              shippingAddress: values.shipping_address,
+              customerPhone: values.phone,
+              notes: values.notes,
+            })
+          : '';
 
       sessionStorage.setItem(
         'panyeppen_last_order',
-        JSON.stringify({ order, phone: values.phone })
+        JSON.stringify({ order, phone: values.phone, waUrl })
       );
       clearCart();
-      toast.success('Pesanan berhasil dibuat!');
-      navigate('/order-success', { state: { order, phone: values.phone } });
+      toast.success(
+        waUrl ? 'Pesanan dibuat! Membuka WhatsApp Panitia...' : 'Pesanan berhasil dibuat!'
+      );
+      if (waUrl) {
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+      }
+      navigate('/order-success', { state: { order, phone: values.phone, waUrl } });
     } catch (err) {
       toast.error(extractApiError(err, 'Gagal memproses checkout.'));
     }
@@ -250,22 +270,45 @@ export function CheckoutPage() {
           </div>
 
           <div className="bg-white rounded-sm border border-[#E5E7EB] p-6 space-y-4">
-            <h2 className="font-heritage text-xl font-semibold text-[#13462E]">Metode Pembayaran</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label className="rounded-sm border border-[#E5E7EB] p-4 cursor-pointer flex items-center gap-3">
-                <input type="radio" value="bank_transfer" {...register('payment_method')} className="accent-[#13462E]" />
+            <h2 className="font-heritage text-xl font-semibold text-[#13462E]">Metode Pembayaran &amp; Pemesanan</h2>
+            <div className={`grid grid-cols-1 ${whatsappEnabled ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-3`}>
+              <label
+                className={`rounded-sm border p-4 cursor-pointer flex items-start gap-3 transition-all ${
+                  selectedPaymentMethod === 'bank_transfer' ? 'border-[#13462E] bg-[#EBF3EA]/40' : 'border-[#E5E7EB]'
+                }`}
+              >
+                <input type="radio" value="bank_transfer" {...register('payment_method')} className="mt-1 accent-[#13462E]" />
                 <div>
                   <div className="font-semibold text-sm text-[#13462E]">Transfer Bank Manual</div>
                   <div className="text-xs text-[#5C5F60]">BSI / Bank Mandiri Panitia</div>
                 </div>
               </label>
-              <label className="rounded-sm border border-[#E5E7EB] p-4 cursor-pointer flex items-center gap-3">
-                <input type="radio" value="qris" {...register('payment_method')} className="accent-[#13462E]" />
+              <label
+                className={`rounded-sm border p-4 cursor-pointer flex items-start gap-3 transition-all ${
+                  selectedPaymentMethod === 'qris' ? 'border-[#13462E] bg-[#EBF3EA]/40' : 'border-[#E5E7EB]'
+                }`}
+              >
+                <input type="radio" value="qris" {...register('payment_method')} className="mt-1 accent-[#13462E]" />
                 <div>
                   <div className="font-semibold text-sm text-[#13462E]">QRIS Manual</div>
                   <div className="text-xs text-[#5C5F60]">Scan QRIS &amp; unggah bukti</div>
                 </div>
               </label>
+              {whatsappEnabled && (
+                <label
+                  className={`rounded-sm border p-4 cursor-pointer flex items-start gap-3 transition-all ${
+                    selectedPaymentMethod === 'whatsapp' ? 'border-[#13462E] bg-[#EBF3EA]/50' : 'border-[#E5E7EB]'
+                  }`}
+                >
+                  <input type="radio" value="whatsapp" {...register('payment_method')} className="mt-1 accent-[#13462E]" />
+                  <div>
+                    <div className="font-semibold text-sm text-[#13462E] flex items-center gap-1.5">
+                      <MessageCircle className="w-3.5 h-3.5 text-[#1E5037]" /> Beli via WhatsApp
+                    </div>
+                    <div className="text-xs text-[#5C5F60]">Order tercatat &amp; langsung chat panitia</div>
+                  </div>
+                </label>
+              )}
             </div>
           </div>
         </div>
@@ -351,10 +394,23 @@ export function CheckoutPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-sm bg-[#C9A24D] border border-[#C9A24D] text-[#191C1E] font-semibold text-sm hover:bg-[#FFEFD4] disabled:opacity-50 transition-colors"
+              className={`w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-sm border font-semibold text-sm disabled:opacity-50 transition-colors ${
+                selectedPaymentMethod === 'whatsapp' && whatsappEnabled
+                  ? 'bg-[#13462E] border-[#13462E] text-white hover:bg-[#191C1E]'
+                  : 'bg-[#C9A24D] border-[#C9A24D] text-[#191C1E] hover:bg-[#FFEFD4]'
+              }`}
             >
-              <Lock className="w-4 h-4" />
-              <span>{isSubmitting ? 'Membuat Pesanan...' : 'Buat Pesanan Sekarang'}</span>
+              {selectedPaymentMethod === 'whatsapp' && whatsappEnabled ? (
+                <>
+                  <MessageCircle className="w-4 h-4" />
+                  <span>{isSubmitting ? 'Membuat Pesanan...' : 'Lanjut Beli via WhatsApp'}</span>
+                </>
+              ) : (
+                <>
+                  <Lock className="w-4 h-4" />
+                  <span>{isSubmitting ? 'Membuat Pesanan...' : 'Buat Pesanan Sekarang'}</span>
+                </>
+              )}
             </button>
 
             <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#5C5F60]">

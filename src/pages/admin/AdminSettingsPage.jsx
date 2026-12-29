@@ -21,24 +21,24 @@ function SettingsEditor({ initialSettings }) {
   const [banks, setBanks] = useState(() => parseBankAccounts(initialSettings.bank_accounts));
   const [qrisPreview, setQrisPreview] = useState(initialSettings.qris_image_url || '');
   const [uploadingQris, setUploadingQris] = useState(false);
-  const [togglingTracking, setTogglingTracking] = useState(false);
+  const [togglingKey, setTogglingKey] = useState('');
   const [saving, setSaving] = useState(false);
 
   const trackingEnabled = Boolean(form.order_tracking_enabled ?? true);
+  const whatsappCheckoutEnabled = Boolean(form.whatsapp_checkout_enabled ?? true);
 
-  const handleToggleTracking = async () => {
-    const nextValue = !trackingEnabled;
-    setTogglingTracking(true);
+  const handleToggleFeature = async (key, nextValue, messages) => {
+    setTogglingKey(key);
     try {
-      await adminApi.updateSettings({ order_tracking_enabled: nextValue });
-      setForm({ ...form, order_tracking_enabled: nextValue });
-      toast.success(nextValue ? 'Fitur Lacak Pesanan diaktifkan.' : 'Fitur Lacak Pesanan dinonaktifkan.');
+      await adminApi.updateSettings({ [key]: nextValue });
+      setForm({ ...form, [key]: nextValue });
+      toast.success(nextValue ? messages.on : messages.off);
       qc.invalidateQueries({ queryKey: ['admin-settings'] });
       qc.invalidateQueries({ queryKey: ['store-config'] });
     } catch (err) {
       toast.error(extractApiError(err));
     } finally {
-      setTogglingTracking(false);
+      setTogglingKey('');
     }
   };
 
@@ -57,6 +57,7 @@ function SettingsEditor({ initialSettings }) {
       await adminApi.updateSettings({
         ...form,
         order_tracking_enabled: trackingEnabled,
+        whatsapp_checkout_enabled: whatsappCheckoutEnabled,
         bank_accounts: JSON.stringify(cleanedBanks),
       });
       toast.success('Pengaturan toko & PO berhasil disimpan.');
@@ -91,53 +92,113 @@ function SettingsEditor({ initialSettings }) {
 
   return (
     <form onSubmit={handleSave} className="space-y-6">
-      {/* Feature Toggle Card (Super Admin Only) */}
-      <div className="bg-white border border-[#E5E7EB] rounded-sm p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <h2 className="font-heritage text-lg font-semibold text-[#13462E]">
-              Fitur Lacak Pesanan Publik (/tracking)
-            </h2>
-            <span
-              className={`px-2 py-0.5 rounded-sm text-[11px] font-semibold uppercase border ${
-                trackingEnabled
-                  ? 'bg-[#EBF3EA] text-[#13462E] border-[#13462E]/25'
-                  : 'bg-stone-100 text-stone-600 border-stone-300'
-              }`}
-            >
-              {trackingEnabled ? 'Aktif' : 'Nonaktif'}
-            </span>
+      {/* Feature Toggle Cards (Super Admin Only) */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="bg-white border border-[#E5E7EB] rounded-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="font-heritage text-lg font-semibold text-[#13462E]">
+                Lacak Pesanan Publik
+              </h2>
+              <span
+                className={`px-2 py-0.5 rounded-sm text-[11px] font-semibold uppercase border ${
+                  trackingEnabled
+                    ? 'bg-[#EBF3EA] text-[#13462E] border-[#13462E]/25'
+                    : 'bg-stone-100 text-stone-600 border-stone-300'
+                }`}
+              >
+                {trackingEnabled ? 'Aktif' : 'Nonaktif'}
+              </span>
+            </div>
+            <p className="text-xs text-[#5C5F60]">
+              Tampilkan menu &amp; halaman pelacakan status pesanan (/tracking) untuk pembeli.
+            </p>
           </div>
-          <p className="text-xs text-[#5C5F60]">
-            Jika dimatikan, menu &amp; halaman Lacak Pesanan tidak bisa diakses pembeli di storefront (tetap bisa dihubungi lewat WhatsApp Panitia).
-          </p>
-        </div>
 
-        <button
-          type="button"
-          role="switch"
-          aria-checked={trackingEnabled}
-          disabled={togglingTracking}
-          onClick={handleToggleTracking}
-          className={`inline-flex items-center gap-2.5 px-4 py-2 rounded-sm border text-xs font-semibold shrink-0 transition-colors ${
-            trackingEnabled
-              ? 'bg-[#13462E] text-white border-[#13462E] hover:bg-[#191C1E]'
-              : 'bg-white text-[#191C1E] border-[#E5E7EB] hover:border-[#13462E]'
-          } disabled:opacity-50`}
-        >
-          <span
-            className={`w-8 h-4 rounded-full relative transition-colors ${
-              trackingEnabled ? 'bg-[#C9A24D]' : 'bg-stone-300'
-            }`}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={trackingEnabled}
+            disabled={togglingKey === 'order_tracking_enabled'}
+            onClick={() =>
+              handleToggleFeature('order_tracking_enabled', !trackingEnabled, {
+                on: 'Fitur Lacak Pesanan diaktifkan.',
+                off: 'Fitur Lacak Pesanan dinonaktifkan.',
+              })
+            }
+            className={`inline-flex items-center gap-2.5 px-4 py-2 rounded-sm border text-xs font-semibold shrink-0 transition-colors ${
+              trackingEnabled
+                ? 'bg-[#13462E] text-white border-[#13462E] hover:bg-[#191C1E]'
+                : 'bg-white text-[#191C1E] border-[#E5E7EB] hover:border-[#13462E]'
+            } disabled:opacity-50`}
           >
             <span
-              className={`w-3 h-3 rounded-full bg-white absolute top-0.5 transition-all ${
-                trackingEnabled ? 'left-[18px]' : 'left-0.5'
+              className={`w-8 h-4 rounded-full relative transition-colors ${
+                trackingEnabled ? 'bg-[#C9A24D]' : 'bg-stone-300'
               }`}
-            />
-          </span>
-          <span>{togglingTracking ? 'Menyimpan...' : trackingEnabled ? 'ON — Aktif' : 'OFF — Nonaktif'}</span>
-        </button>
+            >
+              <span
+                className={`w-3 h-3 rounded-full bg-white absolute top-0.5 transition-all ${
+                  trackingEnabled ? 'left-[18px]' : 'left-0.5'
+                }`}
+              />
+            </span>
+            <span>{togglingKey === 'order_tracking_enabled' ? '...' : trackingEnabled ? 'ON' : 'OFF'}</span>
+          </button>
+        </div>
+
+        <div className="bg-white border border-[#E5E7EB] rounded-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="font-heritage text-lg font-semibold text-[#13462E]">
+                Beli Lewat WhatsApp
+              </h2>
+              <span
+                className={`px-2 py-0.5 rounded-sm text-[11px] font-semibold uppercase border ${
+                  whatsappCheckoutEnabled
+                    ? 'bg-[#EBF3EA] text-[#13462E] border-[#13462E]/25'
+                    : 'bg-stone-100 text-stone-600 border-stone-300'
+                }`}
+              >
+                {whatsappCheckoutEnabled ? 'Aktif' : 'Nonaktif'}
+              </span>
+            </div>
+            <p className="text-xs text-[#5C5F60]">
+              Izinkan pembeli memesan langsung ke WhatsApp Panitia setelah memilih produk (tetap tercatat di sistem).
+            </p>
+          </div>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={whatsappCheckoutEnabled}
+            disabled={togglingKey === 'whatsapp_checkout_enabled'}
+            onClick={() =>
+              handleToggleFeature('whatsapp_checkout_enabled', !whatsappCheckoutEnabled, {
+                on: 'Opsi Beli Lewat WhatsApp diaktifkan.',
+                off: 'Opsi Beli Lewat WhatsApp dinonaktifkan.',
+              })
+            }
+            className={`inline-flex items-center gap-2.5 px-4 py-2 rounded-sm border text-xs font-semibold shrink-0 transition-colors ${
+              whatsappCheckoutEnabled
+                ? 'bg-[#13462E] text-white border-[#13462E] hover:bg-[#191C1E]'
+                : 'bg-white text-[#191C1E] border-[#E5E7EB] hover:border-[#13462E]'
+            } disabled:opacity-50`}
+          >
+            <span
+              className={`w-8 h-4 rounded-full relative transition-colors ${
+                whatsappCheckoutEnabled ? 'bg-[#C9A24D]' : 'bg-stone-300'
+              }`}
+            >
+              <span
+                className={`w-3 h-3 rounded-full bg-white absolute top-0.5 transition-all ${
+                  whatsappCheckoutEnabled ? 'left-[18px]' : 'left-0.5'
+                }`}
+              />
+            </span>
+            <span>{togglingKey === 'whatsapp_checkout_enabled' ? '...' : whatsappCheckoutEnabled ? 'ON' : 'OFF'}</span>
+          </button>
+        </div>
       </div>
 
       <div className="bg-white border border-[#E5E7EB] rounded-sm p-6 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">

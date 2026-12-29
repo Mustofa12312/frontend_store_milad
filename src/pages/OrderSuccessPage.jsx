@@ -6,7 +6,7 @@ import { OrderStatusBadge, PaymentStatusBadge } from '../components/common/Statu
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useStoreConfig } from '../hooks/useStoreQueries';
 import { storeApi } from '../services/storeApi';
-import { formatDateTimeWIB, formatRupiah } from '../utils/formatters';
+import { buildOrderWhatsAppUrl, formatDateTimeWIB, formatRupiah } from '../utils/formatters';
 
 export function OrderSuccessPage() {
   useDocumentTitle('Pesanan Berhasil Dibuat');
@@ -25,6 +25,8 @@ export function OrderSuccessPage() {
 
   const [order, setOrder] = useState(initialData?.order || null);
   const phone = initialData?.phone || '';
+  const waUrl = initialData?.waUrl || (order && config?.store_whatsapp ? buildOrderWhatsAppUrl(config.store_whatsapp, order, { customerPhone: phone }) : '');
+  const isWhatsappOrder = order?.payment?.payment_method === 'whatsapp' || Boolean(initialData?.waUrl);
 
   const refreshOrder = async (proofResult = null) => {
     if (!order?.order_number || !phone) return;
@@ -123,17 +125,19 @@ export function OrderSuccessPage() {
               <span>Halaman Lacak Pesanan</span>
             </Link>
           )}
-          {config?.store_whatsapp && (
+          {waUrl && (
             <a
-              href={`https://wa.me/${config.store_whatsapp}?text=${encodeURIComponent(
-                `Assalamu'alaikum Panitia Panyeppen Heritage Store.\nSaya ingin konfirmasi pesanan:\nNo. Pesanan: ${order.order_number}\nNama: ${order.customer_name}\nTotal: ${formatRupiah(order.grand_total)}${order.is_preorder ? '\nTipe: Pre-Order' : ''}`
-              )}`}
+              href={waUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-[#13462E] border border-[#13462E] text-white text-sm font-semibold hover:bg-[#191C1E] transition-colors"
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-sm border text-sm font-semibold transition-colors ${
+                isWhatsappOrder
+                  ? 'bg-[#13462E] border-[#13462E] text-white hover:bg-[#191C1E]'
+                  : 'bg-[#13462E] border-[#13462E] text-white hover:bg-[#191C1E]'
+              }`}
             >
               <MessageCircle className="w-4 h-4" />
-              <span>Konfirmasi WhatsApp</span>
+              <span>{isWhatsappOrder ? 'Buka Chat WhatsApp Panitia' : 'Konfirmasi WhatsApp'}</span>
             </a>
           )}
         </div>

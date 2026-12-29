@@ -1,10 +1,12 @@
-import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import { ArrowRight, MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useStoreConfig } from '../../hooks/useStoreQueries';
 import { useCartStore } from '../../stores/useCartStore';
 import { formatRupiah } from '../../utils/formatters';
 
 export function CartDrawer({ open, onClose }) {
+  const { data: config } = useStoreConfig();
   const items = useCartStore((state) => state.items);
   const updateQuantity = useCartStore((state) => state.updateQuantity);
   const removeItem = useCartStore((state) => state.removeItem);
@@ -164,6 +166,16 @@ export function CartDrawer({ open, onClose }) {
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
+            {config?.whatsapp_checkout_enabled !== false && (
+              <Link
+                to="/checkout?via=whatsapp"
+                onClick={onClose}
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-sm bg-[#13462E] border border-[#13462E] text-white text-xs font-semibold hover:bg-[#191C1E] transition-colors"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>Beli Lewat WhatsApp</span>
+              </Link>
+            )}
           </div>
         )}
       </aside>
