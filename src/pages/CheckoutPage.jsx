@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Lock, MapPin, ShieldCheck, Tag, Truck } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -52,8 +52,8 @@ export function CheckoutPage() {
 
   const {
     register,
+    control,
     handleSubmit,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(checkoutSchema),
@@ -68,7 +68,7 @@ export function CheckoutPage() {
     },
   });
 
-  const fulfillmentMethod = watch('fulfillment_method');
+  const fulfillmentMethod = useWatch({ control, name: 'fulfillment_method' });
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const discountTotal = appliedCoupon ? Number(appliedCoupon.discount_amount) : 0;
   const shippingCost = fulfillmentMethod === 'shipping' ? Number(config?.shipping_flat_rate || 25000) : 0;

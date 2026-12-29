@@ -12,6 +12,7 @@ export function AdminCategoriesPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({ name: '', description: '', sort_order: 0, is_active: true });
+  const [imageFile, setImageFile] = useState(null);
 
   const { data: categories, isLoading } = useQuery({
     queryKey: ['admin-categories'],
@@ -21,13 +22,21 @@ export function AdminCategoriesPage() {
   const handleSave = async (e) => {
     e.preventDefault();
     try {
+      let categoryId = editing?.id;
       if (editing) {
         await adminApi.updateCategory(editing.id, form);
         toast.success('Kategori diperbarui.');
       } else {
-        await adminApi.createCategory(form);
+        const res = await adminApi.createCategory(form);
+        categoryId = res.data?.id;
         toast.success('Kategori ditambahkan.');
       }
+      if (imageFile && categoryId) {
+        const fd = new FormData();
+        fd.append('image', imageFile);
+        await adminApi.uploadCategoryImage(categoryId, fd);
+      }
+      setImageFile(null);
       setModalOpen(false);
       qc.invalidateQueries({ queryKey: ['admin-categories'] });
     } catch (err) {
@@ -56,6 +65,7 @@ export function AdminCategoriesPage() {
           type="button"
           onClick={() => {
             setEditing(null);
+            setImageFile(null);
             setForm({ name: '', description: '', sort_order: 0, is_active: true });
             setModalOpen(true);
           }}
@@ -83,7 +93,14 @@ export function AdminCategoriesPage() {
             ) : (categories || []).map((c) => (
               <tr key={c.id} className="hover:bg-[#F6F6F6]">
                 <td className="py-3 px-4 tabular-nums">{c.sort_order}</td>
-                <td className="py-3 px-4 font-semibold">{c.name}</td>
+                <td className="py-3 px-4">
+                  <div className="flex items-center gap-2.5">
+                    {c.image_url && (
+                      <img src={c.image_url} alt={c.name} className="w-8 h-8 rounded-sm object-cover border border-[#E5E7EB]" />
+                    )}
+                    <span className="font-semibold">{c.name}</span>
+                  </div>
+                </td>
                 <td className="py-3 px-4 font-mono text-xs">{c.slug}</td>
                 <td className="py-3 px-4 tabular-nums">{c.products_count ?? 0}</td>
                 <td className="py-3 px-4">{c.is_active ? 'Aktif' : 'Nonaktif'}</td>
@@ -92,6 +109,7 @@ export function AdminCategoriesPage() {
                     type="button"
                     onClick={() => {
                       setEditing(c);
+                      setImageFile(null);
                       setForm({ name: c.name, description: c.description || '', sort_order: c.sort_order, is_active: Boolean(c.is_active) });
                       setModalOpen(true);
                     }}
@@ -132,6 +150,10 @@ export function AdminCategoriesPage() {
               <div>
                 <label className="block text-xs font-semibold mb-1">Deskripsi</label>
                 <textarea rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">Foto Kategori (Opsional, JPG/PNG/WebP maks. 5MB)</label>
+                <input type="file" accept=".jpg,.jpeg,.png,.webp" onChange={(e) => setImageFile(e.target.files?.[0] || null)} className="w-full text-xs" />
               </div>
               <label className="flex items-center gap-2 text-xs font-semibold">
                 <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} /> Aktif

@@ -11,7 +11,7 @@ export function AdminCouponsPage() {
   useDocumentTitle('Voucher & Promo');
   const qc = useQueryClient();
   const [modalOpen, setModalOpen] = useState(false);
-  const [form, setForm] = useState({
+  const [form, setForm] = useState(() => ({
     code: '',
     description: '',
     discount_type: 'percentage',
@@ -22,7 +22,7 @@ export function AdminCouponsPage() {
     starts_at: new Date().toISOString().slice(0, 16),
     expires_at: new Date(Date.now() + 30 * 86400 * 1000).toISOString().slice(0, 16),
     is_active: true,
-  });
+  }));
 
   const { data: coupons, isLoading } = useQuery({
     queryKey: ['admin-coupons'],

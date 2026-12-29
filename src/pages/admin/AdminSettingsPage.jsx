@@ -1,32 +1,47 @@
-import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Plus, Trash2, Upload } from 'lucide-react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { adminApi } from '../../services/adminApi';
 import { extractApiError } from '../../services/api';
 
-export function AdminSettingsPage() {
-  useDocumentTitle('Pengaturan Toko & PO');
-  const { data: settings } = useQuery({
-    queryKey: ['admin-settings'],
-    queryFn: adminApi.getSettings,
-  });
+function parseBankAccounts(raw) {
+  try {
+    const parsed = typeof raw === 'string' ? JSON.parse(raw || '[]') : raw;
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
-  const [form, setForm] = useState(null);
+function SettingsEditor({ initialSettings }) {
+  const qc = useQueryClient();
+  const [form, setForm] = useState(initialSettings);
+  const [banks, setBanks] = useState(() => parseBankAccounts(initialSettings.bank_accounts));
+  const [qrisPreview, setQrisPreview] = useState(initialSettings.qris_image_url || '');
+  const [uploadingQris, setUploadingQris] = useState(false);
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    if (settings && !form) {
-      setForm(settings);
-    }
-  }, [settings, form]);
 
   const handleSave = async (e) => {
     e.preventDefault();
     setSaving(true);
     try {
-      await adminApi.updateSettings(form);
+      const cleanedBanks = banks
+        .filter((b) => b.bank_name?.trim() && b.account_number?.trim())
+        .map((b) => ({
+          bank_name: b.bank_name.trim(),
+          account_number: b.account_number.trim(),
+          account_holder: (b.account_holder || '').trim(),
+        }));
+
+      await adminApi.updateSettings({
+        ...form,
+        bank_accounts: JSON.stringify(cleanedBanks),
+      });
       toast.success('Pengaturan toko & PO berhasil disimpan.');
+      qc.invalidateQueries({ queryKey: ['admin-settings'] });
+      qc.invalidateQueries({ queryKey: ['store-config'] });
     } catch (err) {
       toast.error(extractApiError(err));
     } finally {
@@ -34,46 +49,57 @@ export function AdminSettingsPage() {
     }
   };
 
-  if (!form) {
-    return <div className="p-6 text-sm text-[#5C5F60]">Memuat pengaturan...</div>;
-  }
+  const handleUploadQris = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const fd = new FormData();
+    fd.append('qris_image', file);
+    setUploadingQris(true);
+    try {
+      const res = await adminApi.uploadQrisImage(fd);
+      setQrisPreview(res.data?.qris_image_url || '');
+      toast.success('Gambar QRIS resmi berhasil diperbarui.');
+      qc.invalidateQueries({ queryKey: ['admin-settings'] });
+      qc.invalidateQueries({ queryKey: ['store-config'] });
+    } catch (err) {
+      toast.error(extractApiError(err));
+    } finally {
+      setUploadingQris(false);
+    }
+  };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="font-heritage text-2xl sm:text-3xl font-semibold text-[#13462E]">Pengaturan Toko &amp; PO</h1>
-        <p className="text-sm text-[#5C5F60]">Khusus Super Admin — kelola identitas toko, rekening bank, ongkir, serta parameter default Purchase Order.</p>
+    <form onSubmit={handleSave} className="space-y-6">
+      <div className="bg-white border border-[#E5E7EB] rounded-sm p-6 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+        <div>
+          <label className="block text-xs font-semibold mb-1">Nama Toko *</label>
+          <input required value={form.store_name || ''} onChange={(e) => setForm({ ...form, store_name: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
+        </div>
+        <div>
+          <label className="block text-xs font-semibold mb-1">Tagline</label>
+          <input value={form.store_tagline || ''} onChange={(e) => setForm({ ...form, store_tagline: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
+        </div>
+        <div>
+          <label className="block text-xs font-semibold mb-1">WhatsApp Admin (628...) *</label>
+          <input required value={form.store_whatsapp || ''} onChange={(e) => setForm({ ...form, store_whatsapp: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
+        </div>
+        <div>
+          <label className="block text-xs font-semibold mb-1">Email Toko</label>
+          <input type="email" value={form.store_email || ''} onChange={(e) => setForm({ ...form, store_email: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
+        </div>
+        <div className="md:col-span-2">
+          <label className="block text-xs font-semibold mb-1">Alamat Pondok Pesantren</label>
+          <textarea rows={2} value={form.store_address || ''} onChange={(e) => setForm({ ...form, store_address: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
+        </div>
+        <div className="md:col-span-2">
+          <label className="block text-xs font-semibold mb-1">Lokasi Pengambilan (Pickup)</label>
+          <input value={form.pickup_location_info || ''} onChange={(e) => setForm({ ...form, pickup_location_info: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
+        </div>
       </div>
 
-      <form onSubmit={handleSave} className="space-y-6">
-        <div className="bg-white border border-[#E5E7EB] rounded-sm p-6 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-          <div>
-            <label className="block text-xs font-semibold mb-1">Nama Toko *</label>
-            <input required value={form.store_name || ''} onChange={(e) => setForm({ ...form, store_name: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold mb-1">Tagline</label>
-            <input value={form.store_tagline || ''} onChange={(e) => setForm({ ...form, store_tagline: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold mb-1">WhatsApp Admin (628...) *</label>
-            <input required value={form.store_whatsapp || ''} onChange={(e) => setForm({ ...form, store_whatsapp: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold mb-1">Email Toko</label>
-            <input type="email" value={form.store_email || ''} onChange={(e) => setForm({ ...form, store_email: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
-          </div>
-          <div className="md:col-span-2">
-            <label className="block text-xs font-semibold mb-1">Alamat Pondok Pesantren</label>
-            <textarea rows={2} value={form.store_address || ''} onChange={(e) => setForm({ ...form, store_address: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
-          </div>
-          <div className="md:col-span-2">
-            <label className="block text-xs font-semibold mb-1">Lokasi Pengambilan (Pickup)</label>
-            <input value={form.pickup_location_info || ''} onChange={(e) => setForm({ ...form, pickup_location_info: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
-          </div>
-        </div>
-
-        <div className="bg-white border border-[#E5E7EB] rounded-sm p-6 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+      <div className="bg-white border border-[#E5E7EB] rounded-sm p-6 space-y-5 text-sm">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label className="block text-xs font-semibold mb-1">Ongkir Flat (Rp)</label>
             <input type="number" required value={form.shipping_flat_rate || 0} onChange={(e) => setForm({ ...form, shipping_flat_rate: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
@@ -86,28 +112,114 @@ export function AdminSettingsPage() {
             <label className="block text-xs font-semibold mb-1">Default DP PO (%)</label>
             <input type="number" min={1} max={100} required value={form.po_default_dp_percentage || 50} onChange={(e) => setForm({ ...form, po_default_dp_percentage: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
           </div>
-          <div className="md:col-span-3">
-            <label className="block text-xs font-semibold mb-1">Nama Merchant QRIS</label>
-            <input value={form.qris_merchant_name || ''} onChange={(e) => setForm({ ...form, qris_merchant_name: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center border-t border-[#E5E7EB] pt-4">
+          <div className="md:col-span-8 space-y-3">
+            <div>
+              <label className="block text-xs font-semibold mb-1">Nama Merchant QRIS</label>
+              <input value={form.qris_merchant_name || ''} onChange={(e) => setForm({ ...form, qris_merchant_name: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
+            </div>
+            <div>
+              <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-sm bg-[#13462E] text-white text-xs font-semibold cursor-pointer hover:bg-[#191C1E]">
+                <Upload className="w-3.5 h-3.5" />
+                <span>{uploadingQris ? 'Mengunggah QRIS...' : 'Unggah Gambar QRIS Resmi'}</span>
+                <input type="file" accept=".jpg,.jpeg,.png,.webp,.svg" disabled={uploadingQris} onChange={handleUploadQris} className="hidden" />
+              </label>
+              <p className="text-[11px] text-[#5C5F60] mt-1">Format JPG, PNG, WebP, atau SVG (maks. 5MB).</p>
+            </div>
           </div>
-          <div className="md:col-span-3">
-            <label className="block text-xs font-semibold mb-1">Daftar Rekening Bank (JSON)</label>
-            <textarea rows={4} value={form.bank_accounts || '[]'} onChange={(e) => setForm({ ...form, bank_accounts: e.target.value })} className="w-full font-mono text-xs rounded-sm border border-[#E5E7EB] px-3 py-2" />
-          </div>
-          <div className="md:col-span-3">
-            <label className="block text-xs font-semibold mb-1">Syarat &amp; Catatan Standar PO</label>
-            <textarea rows={2} value={form.po_terms || ''} onChange={(e) => setForm({ ...form, po_terms: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
+          <div className="md:col-span-4 flex justify-start md:justify-end">
+            {qrisPreview ? (
+              <img src={qrisPreview} alt="Preview QRIS" className="w-28 h-28 object-contain bg-[#F4F5F7] p-2 rounded-sm border border-[#E5E7EB]" />
+            ) : (
+              <div className="w-28 h-28 bg-[#F4F5F7] rounded-sm border border-[#E5E7EB] flex items-center justify-center text-xs text-[#5C5F60]">
+                Belum ada QRIS
+              </div>
+            )}
           </div>
         </div>
 
-        <button
-          type="submit"
-          disabled={saving}
-          className="px-6 py-3 rounded-sm bg-[#C9A24D] border border-[#C9A24D] text-[#191C1E] font-semibold text-sm hover:bg-[#FFEFD4]"
-        >
-          {saving ? 'Menyimpan...' : 'Simpan Pengaturan'}
-        </button>
-      </form>
+        <div className="space-y-3 border-t border-[#E5E7EB] pt-4">
+          <div className="flex items-center justify-between">
+            <label className="text-xs font-semibold">Daftar Rekening Bank Resmi Panitia</label>
+            <button
+              type="button"
+              onClick={() => setBanks([...banks, { bank_name: '', account_number: '', account_holder: '' }])}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm border border-[#E5E7EB] text-xs font-semibold hover:border-[#13462E]"
+            >
+              <Plus className="w-3.5 h-3.5" /> Tambah Rekening
+            </button>
+          </div>
+          <div className="space-y-2">
+            {banks.map((bank, idx) => (
+              <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-[#F4F5F7] p-2.5 rounded-sm border border-[#E5E7EB]">
+                <input
+                  value={bank.bank_name || ''}
+                  onChange={(e) => setBanks(banks.map((b, i) => (i === idx ? { ...b, bank_name: e.target.value } : b)))}
+                  placeholder="Nama Bank (mis. BSI)"
+                  className="sm:col-span-4 rounded-sm border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs"
+                />
+                <input
+                  value={bank.account_number || ''}
+                  onChange={(e) => setBanks(banks.map((b, i) => (i === idx ? { ...b, account_number: e.target.value } : b)))}
+                  placeholder="No. Rekening"
+                  className="sm:col-span-3 rounded-sm border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs font-mono"
+                />
+                <input
+                  value={bank.account_holder || ''}
+                  onChange={(e) => setBanks(banks.map((b, i) => (i === idx ? { ...b, account_holder: e.target.value } : b)))}
+                  placeholder="Atas Nama"
+                  className="sm:col-span-4 rounded-sm border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs"
+                />
+                <button
+                  type="button"
+                  onClick={() => setBanks(banks.filter((_, i) => i !== idx))}
+                  className="sm:col-span-1 inline-flex items-center justify-center p-1.5 text-[#BA1A1A] hover:bg-rose-50 rounded-sm"
+                  title="Hapus rekening"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="border-t border-[#E5E7EB] pt-4">
+          <label className="block text-xs font-semibold mb-1">Syarat &amp; Catatan Standar PO</label>
+          <textarea rows={2} value={form.po_terms || ''} onChange={(e) => setForm({ ...form, po_terms: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
+        </div>
+      </div>
+
+      <button
+        type="submit"
+        disabled={saving}
+        className="px-6 py-3 rounded-sm bg-[#C9A24D] border border-[#C9A24D] text-[#191C1E] font-semibold text-sm hover:bg-[#FFEFD4]"
+      >
+        {saving ? 'Menyimpan...' : 'Simpan Pengaturan'}
+      </button>
+    </form>
+  );
+}
+
+export function AdminSettingsPage() {
+  useDocumentTitle('Pengaturan Toko & PO');
+  const { data: settings } = useQuery({
+    queryKey: ['admin-settings'],
+    queryFn: adminApi.getSettings,
+  });
+
+  if (!settings) {
+    return <div className="p-6 text-sm text-[#5C5F60]">Memuat pengaturan...</div>;
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-heritage text-2xl sm:text-3xl font-semibold text-[#13462E]">Pengaturan Toko &amp; PO</h1>
+        <p className="text-sm text-[#5C5F60]">Khusus Super Admin — kelola identitas toko, rekening bank, QRIS resmi, ongkir, serta parameter default Purchase Order.</p>
+      </div>
+      <SettingsEditor key={settings.qris_image_url || 'settings'} initialSettings={settings} />
     </div>
   );
 }

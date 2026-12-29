@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { PackagePlus, Pencil, Plus, X } from 'lucide-react';
+import { Image as ImageIcon, Layers, PackagePlus, Pencil, Plus, Star, Trash2, Upload, X } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
@@ -18,6 +18,15 @@ export function AdminProductsPage() {
   const [editing, setEditing] = useState(null);
   const [stockTarget, setStockTarget] = useState(null);
   const [stockForm, setStockForm] = useState({ type: 'in', quantity: 10, note: '' });
+  const [mediaTargetId, setMediaTargetId] = useState(null);
+  const [uploadingImg, setUploadingImg] = useState(false);
+  const [variantForm, setVariantForm] = useState({
+    variant_name: 'Ukuran',
+    variant_value: '',
+    sku: '',
+    price_adjustment: 0,
+    stock: 10,
+  });
   const [form, setForm] = useState({
     category_id: '',
     name: '',
@@ -44,6 +53,8 @@ export function AdminProductsPage() {
     queryKey: ['admin-categories'],
     queryFn: adminApi.getCategories,
   });
+
+  const mediaTarget = (productsResp?.data || []).find((p) => p.id === mediaTargetId) || null;
 
   const openCreate = () => {
     setEditing(null);
@@ -132,6 +143,85 @@ export function AdminProductsPage() {
     }
   };
 
+  const handleDeleteProduct = async (p) => {
+    if (!window.confirm(`Hapus produk "${p.name}"?`)) return;
+    try {
+      await adminApi.deleteProduct(p.id);
+      toast.success('Produk dihapus.');
+      qc.invalidateQueries({ queryKey: ['admin-products'] });
+    } catch (err) {
+      toast.error(extractApiError(err));
+    }
+  };
+
+  const handleUploadImage = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !mediaTarget) return;
+    const fd = new FormData();
+    fd.append('image', file);
+    setUploadingImg(true);
+    try {
+      await adminApi.uploadProductImage(mediaTarget.id, fd);
+      toast.success('Foto produk berhasil diunggah.');
+      qc.invalidateQueries({ queryKey: ['admin-products'] });
+    } catch (err) {
+      toast.error(extractApiError(err));
+    } finally {
+      setUploadingImg(false);
+    }
+  };
+
+  const handleSetPrimaryImage = async (imageId) => {
+    if (!mediaTarget) return;
+    try {
+      await adminApi.setPrimaryProductImage(mediaTarget.id, imageId);
+      toast.success('Foto utama diperbarui.');
+      qc.invalidateQueries({ queryKey: ['admin-products'] });
+    } catch (err) {
+      toast.error(extractApiError(err));
+    }
+  };
+
+  const handleDeleteImage = async (imageId) => {
+    if (!mediaTarget) return;
+    try {
+      await adminApi.deleteProductImage(mediaTarget.id, imageId);
+      toast.success('Foto dihapus.');
+      qc.invalidateQueries({ queryKey: ['admin-products'] });
+    } catch (err) {
+      toast.error(extractApiError(err));
+    }
+  };
+
+  const handleAddVariant = async (e) => {
+    e.preventDefault();
+    if (!mediaTarget) return;
+    try {
+      await adminApi.createProductVariant(mediaTarget.id, {
+        ...variantForm,
+        price_adjustment: Number(variantForm.price_adjustment || 0),
+        stock: Number(variantForm.stock || 0),
+      });
+      toast.success('Varian ditambahkan.');
+      setVariantForm({ variant_name: 'Ukuran', variant_value: '', sku: '', price_adjustment: 0, stock: 10 });
+      qc.invalidateQueries({ queryKey: ['admin-products'] });
+    } catch (err) {
+      toast.error(extractApiError(err));
+    }
+  };
+
+  const handleDeleteVariant = async (variantId) => {
+    if (!mediaTarget) return;
+    try {
+      await adminApi.deleteProductVariant(mediaTarget.id, variantId);
+      toast.success('Varian dihapus.');
+      qc.invalidateQueries({ queryKey: ['admin-products'] });
+    } catch (err) {
+      toast.error(extractApiError(err));
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -181,7 +271,21 @@ export function AdminProductsPage() {
             ) : (productsResp?.data || []).map((p) => (
               <tr key={p.id} className="hover:bg-[#F6F6F6]">
                 <td className="py-3 px-4 font-mono text-xs">{p.sku}</td>
-                <td className="py-3 px-4 font-semibold">{p.name}</td>
+                <td className="py-3 px-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-sm bg-[#F4F5F7] border border-[#E5E7EB] overflow-hidden shrink-0">
+                      {p.primary_image_url && (
+                        <img src={p.primary_image_url} alt={p.name} className="w-full h-full object-cover" />
+                      )}
+                    </div>
+                    <div>
+                      <div className="font-semibold">{p.name}</div>
+                      <div className="text-[11px] text-[#5C5F60]">
+                        {(p.images || []).length} foto · {(p.variants || []).length} varian
+                      </div>
+                    </div>
+                  </div>
+                </td>
                 <td className="py-3 px-4 text-xs">{p.category?.name}</td>
                 <td className="py-3 px-4 tabular-nums">{formatRupiah(p.discount_price || p.price)}</td>
                 <td className="py-3 px-4">
@@ -218,10 +322,34 @@ export function AdminProductsPage() {
                       </button>
                       <button
                         type="button"
+                        onClick={() => {
+                          setMediaTargetId(p.id);
+                          setVariantForm({
+                            variant_name: 'Ukuran',
+                            variant_value: '',
+                            sku: `${p.sku}-VAR`,
+                            price_adjustment: 0,
+                            stock: 10,
+                          });
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-sm border border-[#E5E7EB] text-xs font-semibold hover:border-[#13462E]"
+                      >
+                        <ImageIcon className="w-3.5 h-3.5" /> Foto &amp; Varian
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => openEdit(p)}
                         className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-sm border border-[#E5E7EB] text-xs font-semibold hover:border-[#13462E]"
                       >
                         <Pencil className="w-3.5 h-3.5" /> Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteProduct(p)}
+                        className="inline-flex items-center gap-1 px-2 py-1.5 rounded-sm border border-rose-200 text-[#BA1A1A] text-xs font-semibold hover:bg-rose-50"
+                        title="Hapus produk"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </>
                   )}
@@ -370,6 +498,123 @@ export function AdminProductsPage() {
               <button type="submit" className="px-5 py-2 rounded-sm bg-[#13462E] text-white text-xs font-semibold">Simpan Stok</button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* Media & Variants Modal */}
+      {mediaTarget && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-sm border border-[#E5E7EB] max-w-3xl w-full p-6 space-y-6 max-h-[92vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
+              <div>
+                <h2 className="font-heritage text-xl font-semibold text-[#13462E]">Foto &amp; Varian: {mediaTarget.name}</h2>
+                <p className="text-xs text-[#5C5F60]">SKU Induk: {mediaTarget.sku}</p>
+              </div>
+              <button type="button" onClick={() => setMediaTargetId(null)}><X className="w-5 h-5" /></button>
+            </div>
+
+            {/* Galeri Foto */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-semibold text-[#13462E] flex items-center gap-1.5">
+                  <ImageIcon className="w-4 h-4 text-[#C9A24D]" /> Galeri Foto Produk
+                </h3>
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-[#13462E] text-white text-xs font-semibold cursor-pointer hover:bg-[#191C1E]">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{uploadingImg ? 'Mengunggah...' : 'Unggah Foto'}</span>
+                  <input type="file" accept=".jpg,.jpeg,.png,.webp" disabled={uploadingImg} onChange={handleUploadImage} className="hidden" />
+                </label>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {(mediaTarget.images || []).map((img) => (
+                  <div key={img.id} className={`rounded-sm border p-2 space-y-2 ${img.is_primary ? 'border-[#13462E] bg-[#EBF3EA]/40' : 'border-[#E5E7EB]'}`}>
+                    <div className="aspect-square rounded-sm overflow-hidden bg-[#F4F5F7]">
+                      <img src={img.url || img.image_url} alt={mediaTarget.name} className="w-full h-full object-cover" />
+                    </div>
+                    <div className="flex items-center justify-between gap-1 text-[11px]">
+                      {img.is_primary ? (
+                        <span className="inline-flex items-center gap-1 text-[#13462E] font-semibold">
+                          <Star className="w-3 h-3 fill-[#C9A24D] text-[#C9A24D]" /> Utama
+                        </span>
+                      ) : (
+                        <button type="button" onClick={() => handleSetPrimaryImage(img.id)} className="text-[#13462E] hover:underline font-semibold">
+                          Jadikan Utama
+                        </button>
+                      )}
+                      <button type="button" onClick={() => handleDeleteImage(img.id)} className="text-[#BA1A1A] hover:underline">
+                        Hapus
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Varian Produk */}
+            <div className="space-y-3 border-t border-[#E5E7EB] pt-5">
+              <h3 className="text-sm font-semibold text-[#13462E] flex items-center gap-1.5">
+                <Layers className="w-4 h-4 text-[#C9A24D]" /> Varian Produk ({(mediaTarget.variants || []).length})
+              </h3>
+              {(mediaTarget.variants || []).length > 0 && (
+                <div className="border border-[#E5E7EB] rounded-sm overflow-x-auto">
+                  <table className="w-full text-xs text-left">
+                    <thead className="bg-[#F4F5F7] border-b border-[#E5E7EB]">
+                      <tr>
+                        <th className="p-2.5">Atribut</th>
+                        <th className="p-2.5">Nilai</th>
+                        <th className="p-2.5">SKU</th>
+                        <th className="p-2.5 text-right">Selisih Harga</th>
+                        <th className="p-2.5 text-right">Stok</th>
+                        <th className="p-2.5 text-right">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E5E7EB]">
+                      {mediaTarget.variants.map((v) => (
+                        <tr key={v.id}>
+                          <td className="p-2.5">{v.variant_name}</td>
+                          <td className="p-2.5 font-semibold">{v.variant_value}</td>
+                          <td className="p-2.5 font-mono">{v.sku}</td>
+                          <td className="p-2.5 text-right tabular-nums">{formatRupiah(v.price_adjustment)}</td>
+                          <td className="p-2.5 text-right tabular-nums">{v.stock} (res: {v.reserved_stock})</td>
+                          <td className="p-2.5 text-right">
+                            <button type="button" onClick={() => handleDeleteVariant(v.id)} className="text-[#BA1A1A] hover:underline font-semibold">
+                              Hapus
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              <form onSubmit={handleAddVariant} className="bg-[#F4F5F7] border border-[#E5E7EB] rounded-sm p-3 grid grid-cols-1 sm:grid-cols-6 gap-2 text-xs items-end">
+                <div>
+                  <label className="block font-semibold mb-1">Atribut *</label>
+                  <input required value={variantForm.variant_name} onChange={(e) => setVariantForm({ ...variantForm, variant_name: e.target.value })} placeholder="Ukuran" className="w-full rounded-sm border border-[#E5E7EB] bg-white px-2.5 py-1.5" />
+                </div>
+                <div>
+                  <label className="block font-semibold mb-1">Nilai *</label>
+                  <input required value={variantForm.variant_value} onChange={(e) => setVariantForm({ ...variantForm, variant_value: e.target.value })} placeholder="L - Hitam" className="w-full rounded-sm border border-[#E5E7EB] bg-white px-2.5 py-1.5" />
+                </div>
+                <div>
+                  <label className="block font-semibold mb-1">SKU Varian *</label>
+                  <input required value={variantForm.sku} onChange={(e) => setVariantForm({ ...variantForm, sku: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] bg-white px-2.5 py-1.5" />
+                </div>
+                <div>
+                  <label className="block font-semibold mb-1">Selisih Harga</label>
+                  <input type="number" value={variantForm.price_adjustment} onChange={(e) => setVariantForm({ ...variantForm, price_adjustment: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] bg-white px-2.5 py-1.5" />
+                </div>
+                <div>
+                  <label className="block font-semibold mb-1">Stok *</label>
+                  <input type="number" min={0} required value={variantForm.stock} onChange={(e) => setVariantForm({ ...variantForm, stock: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] bg-white px-2.5 py-1.5" />
+                </div>
+                <button type="submit" className="px-3 py-1.5 rounded-sm bg-[#C9A24D] text-[#191C1E] font-semibold hover:bg-[#FFEFD4]">
+                  + Varian
+                </button>
+              </form>
+            </div>
+          </div>
         </div>
       )}
     </div>
