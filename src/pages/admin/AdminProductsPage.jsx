@@ -3,6 +3,7 @@ import { Gift, Image as ImageIcon, Layers, PackagePlus, Pencil, Plus, Star, Tras
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
+import { RupiahInput } from '../../components/common/RupiahInput';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { adminApi } from '../../services/adminApi';
 import { extractApiError } from '../../services/api';
@@ -413,11 +414,11 @@ export function AdminProductsPage() {
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">Harga Normal (Rp) *</label>
-                <input type="number" required min={0} value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
+                <RupiahInput required min={0} value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-1">Harga Diskon (Opsional)</label>
-                <input type="number" min={0} value={form.discount_price} onChange={(e) => setForm({ ...form, discount_price: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
+                <label className="block text-xs font-semibold mb-1">Harga Diskon (Rp, Opsional)</label>
+                <RupiahInput min={0} value={form.discount_price} onChange={(e) => setForm({ ...form, discount_price: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
               </div>
               {!editing && (
                 <div>
@@ -612,7 +613,7 @@ export function AdminProductsPage() {
                         <th className="p-2.5">Atribut</th>
                         <th className="p-2.5">Nilai</th>
                         <th className="p-2.5">SKU</th>
-                        <th className="p-2.5 text-right">Selisih Harga</th>
+                        <th className="p-2.5 text-right">Selisih Harga (Rp)</th>
                         <th className="p-2.5 text-right">Stok</th>
                         <th className="p-2.5 text-right">Aksi</th>
                       </tr>
@@ -651,8 +652,8 @@ export function AdminProductsPage() {
                   <input required value={variantForm.sku} onChange={(e) => setVariantForm({ ...variantForm, sku: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] bg-white px-2.5 py-1.5" />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Selisih Harga</label>
-                  <input type="number" value={variantForm.price_adjustment} onChange={(e) => setVariantForm({ ...variantForm, price_adjustment: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] bg-white px-2.5 py-1.5" />
+                  <label className="block font-semibold mb-1">Selisih Harga (Rp)</label>
+                  <RupiahInput allowNegative value={variantForm.price_adjustment} onChange={(e) => setVariantForm({ ...variantForm, price_adjustment: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] bg-white px-2.5 py-1.5" />
                 </div>
                 <div>
                   <label className="block font-semibold mb-1">Stok *</label>

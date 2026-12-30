@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { RupiahInput } from '../../components/common/RupiahInput';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { adminApi } from '../../services/adminApi';
 import { extractApiError } from '../../services/api';
@@ -217,16 +218,20 @@ export function AdminCouponsPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-1">Nilai Diskon *</label>
-                <input type="number" required min={1} value={form.discount_value} onChange={(e) => setForm({ ...form, discount_value: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
+                <label className="block text-xs font-semibold mb-1">{form.discount_type === 'fixed' ? 'Nilai Diskon (Rp) *' : 'Nilai Diskon (%) *'}</label>
+                {form.discount_type === 'fixed' ? (
+                  <RupiahInput required min={1} value={form.discount_value} onChange={(e) => setForm({ ...form, discount_value: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
+                ) : (
+                  <input type="number" required min={1} max={100} value={form.discount_value} onChange={(e) => setForm({ ...form, discount_value: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
+                )}
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">Min. Pembelian (Rp)</label>
-                <input type="number" min={0} value={form.minimum_purchase} onChange={(e) => setForm({ ...form, minimum_purchase: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
+                <RupiahInput min={0} value={form.minimum_purchase} onChange={(e) => setForm({ ...form, minimum_purchase: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-1">Maks. Diskon (Opsional)</label>
-                <input type="number" min={0} value={form.maximum_discount} onChange={(e) => setForm({ ...form, maximum_discount: e.target.value })} placeholder="Kosong = tanpa batas" className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
+                <label className="block text-xs font-semibold mb-1">Maks. Diskon (Rp, Opsional)</label>
+                <RupiahInput min={0} value={form.maximum_discount} onChange={(e) => setForm({ ...form, maximum_discount: e.target.value })} placeholder="Kosong = tanpa batas" className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">Batas Pemakaian (Opsional)</label>

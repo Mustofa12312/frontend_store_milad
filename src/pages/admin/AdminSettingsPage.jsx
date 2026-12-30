@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Trash2, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { RupiahInput } from '../../components/common/RupiahInput';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { adminApi } from '../../services/adminApi';
 import { extractApiError } from '../../services/api';
@@ -319,7 +320,7 @@ function SettingsEditor({ initialSettings }) {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label className="block text-xs font-semibold mb-1">Ongkir Flat (Rp)</label>
-            <input type="number" min={0} required value={form.shipping_flat_rate ?? 0} onChange={(e) => setForm({ ...form, shipping_flat_rate: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
+            <RupiahInput min={0} required value={form.shipping_flat_rate ?? 0} onChange={(e) => setForm({ ...form, shipping_flat_rate: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
           </div>
           <div>
             <label className="block text-xs font-semibold mb-1">Batas Waktu Bayar (Jam)</label>

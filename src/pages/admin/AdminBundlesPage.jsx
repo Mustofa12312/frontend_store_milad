@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { RupiahInput } from '../../components/common/RupiahInput';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { adminApi } from '../../services/adminApi';
 import { extractApiError } from '../../services/api';
@@ -717,8 +718,7 @@ export function AdminBundlesPage() {
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">Harga Normal / Coret (Rp) *</label>
-                <input
-                  type="number"
+                <RupiahInput
                   required
                   min={0}
                   value={form.price}
@@ -728,8 +728,7 @@ export function AdminBundlesPage() {
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">Harga Paket / Diskon (Rp, Opsional)</label>
-                <input
-                  type="number"
+                <RupiahInput
                   min={0}
                   value={form.discount_price}
                   onChange={(e) => setForm({ ...form, discount_price: e.target.value })}
@@ -844,8 +843,7 @@ export function AdminBundlesPage() {
                     </div>
                     <div className="sm:col-span-2">
                       <label className="block text-[10px] font-semibold text-[#5C5F60] mb-0.5">Nilai Satuan (Rp)</label>
-                      <input
-                        type="number"
+                      <RupiahInput
                         min={0}
                         value={row.item_price}
                         onChange={(e) => updateBundleItemRow(idx, { item_price: e.target.value })}
@@ -1067,7 +1065,7 @@ export function AdminBundlesPage() {
                         <th className="p-2.5">Atribut</th>
                         <th className="p-2.5">Nilai</th>
                         <th className="p-2.5">SKU</th>
-                        <th className="p-2.5 text-right">Selisih Harga</th>
+                        <th className="p-2.5 text-right">Selisih Harga (Rp)</th>
                         <th className="p-2.5 text-right">Stok</th>
                         <th className="p-2.5 text-right">Aksi</th>
                       </tr>
@@ -1106,8 +1104,8 @@ export function AdminBundlesPage() {
                   <input required value={variantForm.sku} onChange={(e) => setVariantForm({ ...variantForm, sku: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] bg-white px-2.5 py-1.5" />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-1">Selisih Harga</label>
-                  <input type="number" value={variantForm.price_adjustment} onChange={(e) => setVariantForm({ ...variantForm, price_adjustment: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] bg-white px-2.5 py-1.5" />
+                  <label className="block font-semibold mb-1">Selisih Harga (Rp)</label>
+                  <RupiahInput allowNegative value={variantForm.price_adjustment} onChange={(e) => setVariantForm({ ...variantForm, price_adjustment: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] bg-white px-2.5 py-1.5" />
                 </div>
                 <div>
                   <label className="block font-semibold mb-1">Stok *</label>

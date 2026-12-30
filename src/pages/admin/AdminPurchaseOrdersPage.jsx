@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Eye, FileDown, PackageCheck, Plus, Trash2, Wallet, X } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { RupiahInput } from '../../components/common/RupiahInput';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { adminApi, openProtectedBlob } from '../../services/adminApi';
 import { extractApiError } from '../../services/api';
@@ -394,8 +395,7 @@ export function AdminPurchaseOrdersPage() {
               )}
               <div>
                 <label className="block text-xs font-semibold mb-1">Ongkos Kirim (Rp)</label>
-                <input
-                  type="number"
+                <RupiahInput
                   min={0}
                   value={shippingCost}
                   onChange={(e) => setShippingCost(e.target.value)}
@@ -463,8 +463,7 @@ export function AdminPurchaseOrdersPage() {
                     </div>
                     <div className="col-span-3 sm:col-span-2">
                       <label className="block text-[11px] font-semibold mb-1">Harga Beli</label>
-                      <input
-                        type="number"
+                      <RupiahInput
                         min={0}
                         required
                         value={row.unit_cost}
@@ -649,8 +648,7 @@ export function AdminPurchaseOrdersPage() {
                       <option value="qris">QRIS</option>
                     </select>
                   </div>
-                  <input
-                    type="number"
+                  <RupiahInput
                     min={1}
                     required
                     value={paymentAmount}

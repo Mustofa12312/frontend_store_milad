@@ -1,6 +1,7 @@
 import { Filter, Search, X } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { RupiahInput } from '../components/common/RupiahInput';
 import { LoadingGrid } from '../components/common/LoadingGrid';
 import { ProductCard } from '../components/product/ProductCard';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -238,17 +239,15 @@ export function ProductsPage() {
                 <div>
                   <div className="font-semibold text-[#191C1E] mb-2">Rentang Harga (Rp)</div>
                   <div className="grid grid-cols-2 gap-2">
-                    <input
-                      type="number"
-                      min="0"
+                    <RupiahInput
+                      min={0}
                       placeholder="Harga Min"
                       value={minPriceInput}
                       onChange={(e) => setMinPriceInput(e.target.value)}
                       className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2"
                     />
-                    <input
-                      type="number"
-                      min="0"
+                    <RupiahInput
+                      min={0}
                       placeholder="Harga Maks"
                       value={maxPriceInput}
                       onChange={(e) => setMaxPriceInput(e.target.value)}
@@ -385,17 +384,15 @@ export function ProductsPage() {
               <div>
                 <label className="block text-xs font-semibold text-[#191C1E] mb-1.5">Rentang Harga (Rp)</label>
                 <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="number"
-                    min="0"
+                  <RupiahInput
+                    min={0}
                     placeholder="Min"
                     value={minPriceInput}
                     onChange={(e) => setMinPriceInput(e.target.value)}
                     className="w-full rounded-sm border border-[#E5E7EB] bg-white px-3 py-2 text-xs focus:outline-none focus:border-[#13462E]"
                   />
-                  <input
-                    type="number"
-                    min="0"
+                  <RupiahInput
+                    min={0}
                     placeholder="Maks"
                     value={maxPriceInput}
                     onChange={(e) => setMaxPriceInput(e.target.value)}
