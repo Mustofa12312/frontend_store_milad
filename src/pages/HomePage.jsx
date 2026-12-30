@@ -212,9 +212,11 @@ export function HomePage() {
                     </>
                   ) : (
                     <div className="aspect-square bg-[#F6F6F6] rounded-sm flex flex-col items-center justify-center text-center p-8 gap-3">
-                      <span className="w-12 h-12 rounded-sm bg-[#13462E] text-white font-heritage text-2xl font-semibold flex items-center justify-center">
-                        P
-                      </span>
+                      <img
+                        src="/icon_logo.png"
+                        alt="Logo Milad 2 Abad Panyeppen"
+                        className="w-20 h-20 object-contain"
+                      />
                       <div className="space-y-1">
                         <p className="font-heritage text-lg font-semibold text-[#13462E]">
                           Panyeppen Heritage Store

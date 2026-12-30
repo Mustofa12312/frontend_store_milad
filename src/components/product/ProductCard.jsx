@@ -68,8 +68,9 @@ export function ProductCard({ product }) {
               className="w-full h-full object-contain rounded-sm group-hover:scale-[1.03] transition-transform duration-250 ease-out"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-[#5C5F60] font-heritage text-sm">
-              Panyeppen Heritage
+            <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-[#5C5F60]">
+              <img src="/icon_logo.png" alt={product.name} className="w-14 h-14 object-contain opacity-85" />
+              <span className="font-heritage text-xs">Panyeppen Heritage</span>
             </div>
           )}
 

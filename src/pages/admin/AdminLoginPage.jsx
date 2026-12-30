@@ -39,9 +39,11 @@ export function AdminLoginPage() {
     <div className="min-h-screen bg-[#ECEFF4] flex items-center justify-center p-6">
       <div className="w-full max-w-md bg-white border border-[#E5E7EB] rounded-sm p-8 space-y-6">
         <div className="text-center space-y-2">
-          <div className="w-11 h-11 rounded-sm bg-[#13462E] text-white font-heritage text-xl font-semibold flex items-center justify-center mx-auto">
-            P
-          </div>
+          <img
+            src="/icon_logo.png"
+            alt="Logo Milad 2 Abad Panyeppen"
+            className="w-14 h-14 rounded-sm bg-white p-1 border border-[#E5E7EB] object-contain mx-auto"
+          />
           <h1 className="font-heritage text-2xl font-semibold text-[#13462E]">
             Login Panel Panitia
           </h1>

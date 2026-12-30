@@ -22,7 +22,7 @@ export function ProductDetailPage() {
   const [selectedVariantId, setSelectedVariantId] = useState(null);
   const [quantity, setQuantity] = useState(1);
 
-  useDocumentTitle(product?.name || 'Detail Produk', product?.description);
+  useDocumentTitle(product?.name || 'Detail Produk', product?.description, product?.primary_image_url);
 
   if (isLoading) {
     return (
@@ -154,10 +154,23 @@ export function ProductDetailPage() {
                 type="button"
                 onClick={async () => {
                   try {
+                    if (navigator.share) {
+                      await navigator.share({
+                        title: `${product.name} — Panyeppen Heritage Store`,
+                        text: `Lihat ${product.name} (${formatRupiah(displayPrice)}) di Panyeppen Heritage Store`,
+                        url: window.location.href,
+                      });
+                      return;
+                    }
                     await navigator.clipboard.writeText(window.location.href);
                     toast.success('Tautan produk disalin.');
                   } catch {
-                    toast.info('Salin tautan dari address bar browser.');
+                    try {
+                      await navigator.clipboard.writeText(window.location.href);
+                      toast.success('Tautan produk disalin.');
+                    } catch {
+                      toast.info('Salin tautan dari address bar browser.');
+                    }
                   }
                 }}
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-[#E5E7EB] text-xs font-semibold text-[#5C5F60] hover:text-[#13462E] hover:border-[#13462E] transition-colors"

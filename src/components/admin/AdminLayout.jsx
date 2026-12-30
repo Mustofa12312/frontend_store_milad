@@ -95,9 +95,11 @@ export function AdminLayout() {
     <div className="flex flex-col h-full">
       <div className="p-5 border-b border-white/15 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <span className="w-8 h-8 rounded-sm bg-[#C9A24D] text-[#191C1E] font-heritage font-bold flex items-center justify-center">
-            P
-          </span>
+          <img
+            src="/icon_logo.png"
+            alt="Logo Milad 2 Abad Panyeppen"
+            className="w-9 h-9 rounded-sm bg-white p-0.5 object-contain shrink-0"
+          />
           <div>
             <div className="text-sm font-semibold text-white leading-none">Panyeppen Admin</div>
             <div className="text-[10px] text-[#C9A24D] uppercase tracking-widest mt-1">

@@ -62,10 +62,12 @@ export function Navbar() {
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 h-16 md:h-20 flex items-center justify-between gap-3 lg:gap-8">
         {/* Left: Logo + Compact Navigation Links */}
         <div className="flex items-center gap-8 shrink-0">
-          <Link to="/" className="flex items-center gap-3 group">
-            <span className="w-9 h-9 bg-[#13462E] text-white rounded-sm flex items-center justify-center font-heritage text-lg font-semibold border border-[#13462E]">
-              P
-            </span>
+          <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group">
+            <img
+              src="/icon_logo.png"
+              alt="Logo Milad 2 Abad Panyeppen"
+              className="w-9 h-9 md:w-10 md:h-10 rounded-sm bg-white p-0.5 border border-[#E5E7EB] object-contain shrink-0"
+            />
             <div className="flex flex-col">
               <span className="text-base font-semibold text-[#13462E] tracking-tight leading-none">
                 Panyeppen Heritage
