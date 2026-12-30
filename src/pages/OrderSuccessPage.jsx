@@ -128,16 +128,10 @@ export function OrderSuccessPage() {
           {waUrl && (
             <a
               href={waUrl}
-              target="_blank"
-              rel="noreferrer"
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-sm border text-sm font-semibold transition-colors ${
-                isWhatsappOrder
-                  ? 'bg-[#13462E] border-[#13462E] text-white hover:bg-[#191C1E]'
-                  : 'bg-[#13462E] border-[#13462E] text-white hover:bg-[#191C1E]'
-              }`}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-[#13462E] border border-[#13462E] text-white text-sm font-semibold hover:bg-[#191C1E] transition-colors"
             >
               <MessageCircle className="w-4 h-4" />
-              <span>{isWhatsappOrder ? 'Buka Chat WhatsApp Panitia' : 'Konfirmasi WhatsApp'}</span>
+              <span>{isWhatsappOrder ? 'Buka Aplikasi WhatsApp Panitia' : 'Konfirmasi WhatsApp'}</span>
             </a>
           )}
         </div>
@@ -176,9 +170,27 @@ export function OrderSuccessPage() {
             );
           })}
         </div>
-        <div className="border-t border-[#E5E7EB] pt-3 flex justify-between font-semibold text-base text-[#13462E]">
-          <span>Total Pembayaran</span>
-          <span className="tabular-nums">{formatRupiah(order.grand_total)}</span>
+        <div className="border-t border-[#E5E7EB] pt-3 space-y-1.5 text-sm">
+          <div className="flex justify-between text-[#5C5F60]">
+            <span>Subtotal</span>
+            <span className="tabular-nums">{formatRupiah(order.subtotal)}</span>
+          </div>
+          {Number(order.discount_total) > 0 && (
+            <div className="flex justify-between text-[#1E5037]">
+              <span>Diskon{order.coupon_code ? ` (${order.coupon_code})` : ''}</span>
+              <span className="tabular-nums">- {formatRupiah(order.discount_total)}</span>
+            </div>
+          )}
+          <div className="flex justify-between text-[#5C5F60]">
+            <span>Ongkos Kirim</span>
+            <span className="tabular-nums">
+              {Number(order.shipping_cost) > 0 ? formatRupiah(order.shipping_cost) : 'Gratis'}
+            </span>
+          </div>
+          <div className="flex justify-between font-semibold text-base text-[#13462E] pt-2 border-t border-[#E5E7EB]">
+            <span>Total Pembayaran</span>
+            <span className="tabular-nums">{formatRupiah(order.grand_total)}</span>
+          </div>
         </div>
       </div>
 

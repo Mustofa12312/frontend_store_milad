@@ -75,8 +75,10 @@ export function CheckoutPage() {
   const selectedPaymentMethod = useWatch({ control, name: 'payment_method' });
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const discountTotal = appliedCoupon ? Number(appliedCoupon.discount_amount) : 0;
-  const shippingCost = fulfillmentMethod === 'shipping' ? Number(config?.shipping_flat_rate || 25000) : 0;
+  const flatRate = Number(config?.shipping_flat_rate ?? 0);
+  const shippingCost = fulfillmentMethod === 'shipping' ? flatRate : 0;
   const grandTotal = Math.max(0, subtotal - discountTotal + shippingCost);
+  const hasStoreWhatsapp = Boolean(config?.store_whatsapp && String(config.store_whatsapp).trim() !== '');
 
   if (items.length === 0) {
     return (
@@ -145,25 +147,36 @@ export function CheckoutPage() {
       );
       clearCart();
       toast.success(
-        waUrl ? 'Pesanan dibuat! Membuka WhatsApp Panitia...' : 'Pesanan berhasil dibuat!'
+        waUrl ? 'Pesanan dibuat! Membuka aplikasi WhatsApp...' : 'Pesanan berhasil dibuat!'
       );
-      if (waUrl) {
-        window.open(waUrl, '_blank', 'noopener,noreferrer');
-      }
       navigate('/order-success', { state: { order, phone: values.phone, waUrl } });
+      if (waUrl) {
+        setTimeout(() => {
+          window.location.assign(waUrl);
+        }, 120);
+      }
     } catch (err) {
       toast.error(extractApiError(err, 'Gagal memproses checkout.'));
     }
   };
 
   return (
-    <div className="max-w-[1280px] mx-auto px-6 lg:px-12 py-10">
-      <div className="border-b border-[#E5E7EB] pb-4 mb-8">
+    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 py-6 sm:py-10 pb-28 md:pb-10">
+      <div className="border-b border-[#E5E7EB] pb-4 mb-6 sm:mb-8">
         <span className="text-xs font-semibold uppercase tracking-widest text-[#13462E]">Guest Checkout</span>
-        <h1 className="font-heritage text-3xl font-semibold text-[#13462E] mt-1">
+        <h1 className="font-heritage text-2xl sm:text-3xl font-semibold text-[#13462E] mt-1">
           Selesaikan Pesanan Tanpa Akun
         </h1>
       </div>
+
+      {preferWhatsapp && (
+        <div className="mb-6 rounded-sm bg-[#EBF3EA] border border-[#13462E]/25 px-4 py-3 text-xs text-[#13462E] flex items-start gap-2.5">
+          <MessageCircle className="w-4 h-4 shrink-0 mt-0.5" />
+          <span>
+            Lengkapi data di bawah ini (nama, nomor WhatsApp, dan metode pengambilan), lalu klik <strong>Lanjut Beli via WhatsApp</strong> untuk langsung masuk ke aplikasi WhatsApp Panitia beserta total tagihan resmi.
+          </span>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-7 space-y-6">
@@ -237,7 +250,7 @@ export function CheckoutPage() {
                     <Truck className="w-4 h-4 text-[#C9A24D]" /> Kirim Ekspedisi
                   </div>
                   <p className="text-xs text-[#5C5F60] mt-1 tabular-nums">
-                    Tarif flat {formatRupiah(config?.shipping_flat_rate || 25000)} ke seluruh Indonesia
+                    {flatRate > 0 ? `Tarif flat ${formatRupiah(flatRate)} ke seluruh Indonesia` : 'Gratis ongkos kirim ekspedisi'}
                   </p>
                 </div>
               </label>
@@ -310,6 +323,11 @@ export function CheckoutPage() {
                 </label>
               )}
             </div>
+            {selectedPaymentMethod === 'whatsapp' && !hasStoreWhatsapp && (
+              <div className="rounded-sm bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900">
+                Nomor WhatsApp admin belum diatur di Pengaturan Toko. Pesanan tetap tersimpan di sistem, namun redirect ke aplikasi WhatsApp belum aktif sampai admin mengisi nomor WhatsApp toko.
+              </div>
+            )}
           </div>
         </div>
 
@@ -351,6 +369,12 @@ export function CheckoutPage() {
                   type="text"
                   value={couponInput}
                   onChange={(e) => setCouponInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleApplyCoupon();
+                    }
+                  }}
                   placeholder="Contoh: MILAD2ABAD"
                   className="flex-1 rounded-sm border border-[#E5E7EB] bg-white px-3 py-2 text-sm uppercase focus:outline-none focus:border-[#13462E]"
                 />
@@ -364,9 +388,19 @@ export function CheckoutPage() {
                 </button>
               </div>
               {appliedCoupon && (
-                <p className="text-xs text-[#1E5037] mt-1.5 font-semibold tabular-nums">
-                  Voucher {appliedCoupon.code} aktif — hemat {formatRupiah(appliedCoupon.discount_amount)}
-                </p>
+                <div className="flex items-center justify-between gap-2 text-xs text-[#1E5037] mt-1.5 font-semibold tabular-nums">
+                  <span>Voucher {appliedCoupon.code} aktif — hemat {formatRupiah(appliedCoupon.discount_amount)}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAppliedCoupon(null);
+                      setCouponInput('');
+                    }}
+                    className="text-[#BA1A1A] hover:underline"
+                  >
+                    Hapus
+                  </button>
+                </div>
               )}
             </div>
 
@@ -417,6 +451,37 @@ export function CheckoutPage() {
               <ShieldCheck className="w-3.5 h-3.5 text-[#13462E]" />
               <span>Harga &amp; ketersediaan stok diverifikasi otomatis oleh server.</span>
             </div>
+          </div>
+        </div>
+
+        {/* Sticky Mobile Checkout Bar */}
+        <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E5E7EB] px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(19,70,46,0.08)]">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#5C5F60]">Total Tagihan</div>
+              <div className="text-base font-bold text-[#13462E] tabular-nums">{formatRupiah(grandTotal)}</div>
+            </div>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className={`inline-flex items-center justify-center gap-2 px-5 h-11 rounded-sm border font-semibold text-xs disabled:opacity-50 shrink-0 ${
+                selectedPaymentMethod === 'whatsapp' && whatsappEnabled
+                  ? 'bg-[#13462E] border-[#13462E] text-white'
+                  : 'bg-[#C9A24D] border-[#C9A24D] text-[#191C1E]'
+              }`}
+            >
+              {selectedPaymentMethod === 'whatsapp' && whatsappEnabled ? (
+                <>
+                  <MessageCircle className="w-4 h-4" />
+                  <span>{isSubmitting ? 'Memproses...' : 'Buka WhatsApp'}</span>
+                </>
+              ) : (
+                <>
+                  <Lock className="w-4 h-4" />
+                  <span>{isSubmitting ? 'Memproses...' : 'Buat Pesanan'}</span>
+                </>
+              )}
+            </button>
           </div>
         </div>
       </form>

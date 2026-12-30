@@ -267,7 +267,8 @@ function SettingsEditor({ initialSettings }) {
         </div>
         <div>
           <label className="block text-xs font-semibold mb-1">WhatsApp Admin (628...) *</label>
-          <input required value={form.store_whatsapp || ''} onChange={(e) => setForm({ ...form, store_whatsapp: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
+          <input required value={form.store_whatsapp || ''} onChange={(e) => setForm({ ...form, store_whatsapp: e.target.value })} placeholder="6281234567890" className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
+          <p className="text-[11px] text-[#5C5F60] mt-1">Wajib diisi agar tombol Beli via WhatsApp langsung masuk ke aplikasi WA panitia.</p>
         </div>
         <div>
           <label className="block text-xs font-semibold mb-1">Email Toko</label>
@@ -295,7 +296,7 @@ function SettingsEditor({ initialSettings }) {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label className="block text-xs font-semibold mb-1">Ongkir Flat (Rp)</label>
-            <input type="number" required value={form.shipping_flat_rate || 0} onChange={(e) => setForm({ ...form, shipping_flat_rate: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
+            <input type="number" min={0} required value={form.shipping_flat_rate ?? 0} onChange={(e) => setForm({ ...form, shipping_flat_rate: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
           </div>
           <div>
             <label className="block text-xs font-semibold mb-1">Batas Waktu Bayar (Jam)</label>
