@@ -1,4 +1,4 @@
-import { Building2, Check, CheckCircle2, Clock, Copy, QrCode, UploadCloud, XCircle } from 'lucide-react';
+import { Building2, Check, CheckCircle2, Clock, Copy, Download, QrCode, UploadCloud, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { useStoreConfig } from '../../hooks/useStoreQueries';
@@ -18,6 +18,11 @@ export function PaymentInstructions({ order, phone, onProofUploaded }) {
     order &&
     ['UNPAID', 'REJECTED'].includes(order.payment_status) &&
     !['CANCELLED', 'EXPIRED', 'COMPLETED'].includes(order.order_status);
+
+  // The order may come from session storage, so the live switch decides, not the saved QR.
+  const dynamicQris = (config?.qris_enabled && order?.qris) || null;
+  const staticQrisUrl = config?.qris_enabled ? config.qris_image_url : null;
+  const showQris = Boolean(dynamicQris || staticQrisUrl);
 
   const copyText = async (text) => {
     await navigator.clipboard.writeText(text);
@@ -102,7 +107,7 @@ export function PaymentInstructions({ order, phone, onProofUploaded }) {
                 <div>
                   <h3 className="font-heritage text-xl font-semibold text-[#13462E]">Instruksi Pembayaran</h3>
                   <p className="text-xs text-[#5C5F60] mt-1">
-                    Transfer tepat sesuai nominal total tagihan sebelum batas waktu berakhir.
+                    Bayar tepat sesuai nominal total tagihan sebelum batas waktu berakhir.
                   </p>
                 </div>
                 <div className="text-right">
@@ -111,7 +116,7 @@ export function PaymentInstructions({ order, phone, onProofUploaded }) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className={`grid grid-cols-1 gap-4 ${showQris ? 'md:grid-cols-2' : ''}`}>
                 <div className="rounded-sm bg-[#F4F5F7] p-4 border border-[#E5E7EB] space-y-3">
                   <div className="flex items-center gap-2 text-sm font-semibold text-[#13462E]">
                     <Building2 className="w-4 h-4 text-[#C9A24D]" />
@@ -138,25 +143,39 @@ export function PaymentInstructions({ order, phone, onProofUploaded }) {
                   </div>
                 </div>
 
-                <div className="rounded-sm bg-[#F4F5F7] p-4 border border-[#E5E7EB] flex flex-col items-center justify-center text-center">
-                  <div className="flex items-center gap-2 text-sm font-semibold text-[#13462E] mb-2">
-                    <QrCode className="w-4 h-4 text-[#C9A24D]" />
-                    <span>QRIS Manual</span>
-                  </div>
-                  {config?.qris_image_url ? (
-                    <img
-                      src={config.qris_image_url}
-                      alt="QRIS Panyeppen Heritage Store"
-                      className="w-40 h-40 bg-white p-2 rounded-sm border border-[#E5E7EB] object-contain"
-                    />
-                  ) : (
-                    <div className="w-40 h-40 bg-white rounded-sm border border-[#E5E7EB] flex items-center justify-center text-xs text-[#5C5F60]">
-                      QRIS tersedia
+                {showQris && (
+                  <div className="rounded-sm bg-[#F4F5F7] p-4 border border-[#E5E7EB] flex flex-col items-center justify-center text-center">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-[#13462E] mb-2">
+                      <QrCode className="w-4 h-4 text-[#C9A24D]" />
+                      <span>QRIS</span>
                     </div>
-                  )}
-                  <p className="text-xs font-semibold text-[#13462E] mt-2">{config?.qris_merchant_name}</p>
-                  <p className="text-[11px] text-[#5C5F60]">Dapat dipindai melalui seluruh e-wallet &amp; m-banking</p>
-                </div>
+                    <img
+                      src={dynamicQris?.image || staticQrisUrl}
+                      alt={dynamicQris ? `QRIS senilai ${formatRupiah(dynamicQris.amount)}` : 'QRIS toko'}
+                      className="w-56 h-56 bg-white p-2 rounded-sm border border-[#E5E7EB] object-contain"
+                    />
+                    <p className="text-xs font-semibold text-[#13462E] mt-2">
+                      {dynamicQris?.merchant_name || config?.qris_merchant_name}
+                    </p>
+                    {dynamicQris ? (
+                      <>
+                        <p className="text-lg font-semibold text-[#13462E] tabular-nums">{formatRupiah(dynamicQris.amount)}</p>
+                        <p className="text-[11px] text-[#5C5F60]">Nominal terisi otomatis. QR ini khusus untuk pesanan {order.order_number}.</p>
+                        <a
+                          href={dynamicQris.image}
+                          download={`QRIS-${order.order_number}.png`}
+                          className="mt-3 inline-flex items-center gap-1.5 px-3 py-2 rounded-sm bg-white border border-[#E5E7EB] text-xs font-semibold text-[#13462E] hover:border-[#13462E]"
+                        >
+                          <Download className="w-3.5 h-3.5" /> Simpan Gambar QR
+                        </a>
+                      </>
+                    ) : (
+                      <p className="text-[11px] text-[#5C5F60]">
+                        Ketik nominal {formatRupiah(order.grand_total)} saat membayar lewat e-wallet atau m-banking.
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -186,7 +205,7 @@ export function PaymentInstructions({ order, phone, onProofUploaded }) {
                 className="w-full rounded-sm border border-[#E5E7EB] px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-[#13462E]"
               >
                 <option value="bank_transfer">Transfer Bank</option>
-                <option value="qris">QRIS Manual</option>
+                {(showQris || paymentMethod === 'qris') && <option value="qris">QRIS</option>}
               </select>
             </div>
             <div>

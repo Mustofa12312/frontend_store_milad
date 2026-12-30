@@ -45,6 +45,7 @@ export function CheckoutPage() {
   const clearCart = useCartStore((state) => state.clearCart);
   const { data: config } = useStoreConfig();
   const whatsappEnabled = config?.whatsapp_checkout_enabled !== false;
+  const qrisEnabled = Boolean(config?.qris_enabled);
   const preferWhatsapp = searchParams.get('via') === 'whatsapp' && whatsappEnabled;
 
   const [couponInput, setCouponInput] = useState('');
@@ -118,7 +119,8 @@ export function CheckoutPage() {
         fulfillment_method: values.fulfillment_method,
         shipping_address: values.fulfillment_method === 'shipping' ? values.shipping_address : null,
         payment_method:
-          values.payment_method === 'whatsapp' && !whatsappEnabled
+          (values.payment_method === 'whatsapp' && !whatsappEnabled) ||
+          (values.payment_method === 'qris' && !qrisEnabled)
             ? 'bank_transfer'
             : values.payment_method,
         coupon_code: appliedCoupon?.code || null,
@@ -284,7 +286,7 @@ export function CheckoutPage() {
 
           <div className="bg-white rounded-sm border border-[#E5E7EB] p-6 space-y-4">
             <h2 className="font-heritage text-xl font-semibold text-[#13462E]">Metode Pembayaran &amp; Pemesanan</h2>
-            <div className={`grid grid-cols-1 ${whatsappEnabled ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-3`}>
+            <div className={`grid grid-cols-1 ${whatsappEnabled && qrisEnabled ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-3`}>
               <label
                 className={`rounded-sm border p-4 cursor-pointer flex items-start gap-3 transition-all ${
                   selectedPaymentMethod === 'bank_transfer' ? 'border-[#13462E] bg-[#EBF3EA]/40' : 'border-[#E5E7EB]'
@@ -296,17 +298,19 @@ export function CheckoutPage() {
                   <div className="text-xs text-[#5C5F60]">BSI / Bank Mandiri Panitia</div>
                 </div>
               </label>
-              <label
-                className={`rounded-sm border p-4 cursor-pointer flex items-start gap-3 transition-all ${
-                  selectedPaymentMethod === 'qris' ? 'border-[#13462E] bg-[#EBF3EA]/40' : 'border-[#E5E7EB]'
-                }`}
-              >
-                <input type="radio" value="qris" {...register('payment_method')} className="mt-1 accent-[#13462E]" />
-                <div>
-                  <div className="font-semibold text-sm text-[#13462E]">QRIS Manual</div>
-                  <div className="text-xs text-[#5C5F60]">Scan QRIS &amp; unggah bukti</div>
-                </div>
-              </label>
+              {qrisEnabled && (
+                <label
+                  className={`rounded-sm border p-4 cursor-pointer flex items-start gap-3 transition-all ${
+                    selectedPaymentMethod === 'qris' ? 'border-[#13462E] bg-[#EBF3EA]/40' : 'border-[#E5E7EB]'
+                  }`}
+                >
+                  <input type="radio" value="qris" {...register('payment_method')} className="mt-1 accent-[#13462E]" />
+                  <div>
+                    <div className="font-semibold text-sm text-[#13462E]">QRIS</div>
+                    <div className="text-xs text-[#5C5F60]">{config?.qris_dynamic ? 'Nominal otomatis sesuai total' : 'Scan QRIS & unggah bukti'}</div>
+                  </div>
+                </label>
+              )}
               {whatsappEnabled && (
                 <label
                   className={`rounded-sm border p-4 cursor-pointer flex items-start gap-3 transition-all ${

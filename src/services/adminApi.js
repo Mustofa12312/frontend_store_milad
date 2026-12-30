@@ -151,6 +151,8 @@ export const adminApi = {
   // Settings & Users (Super Admin)
   getSettings: async () => (await adminClient.get('/admin/settings')).data.data,
   updateSettings: async (payload) => (await adminClient.patch('/admin/settings', payload)).data,
+  saveQrisPayload: async (qrisPayload) =>
+    (await adminClient.put('/admin/settings/qris-payload', { qris_payload: qrisPayload })).data,
   uploadQrisImage: async (formData) =>
     (await adminClient.post('/admin/settings/qris-image', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },

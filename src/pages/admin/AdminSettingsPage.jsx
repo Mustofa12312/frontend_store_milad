@@ -19,20 +19,24 @@ function SettingsEditor({ initialSettings }) {
   const qc = useQueryClient();
   const [form, setForm] = useState(initialSettings);
   const [banks, setBanks] = useState(() => parseBankAccounts(initialSettings.bank_accounts));
-  const [qrisPreview, setQrisPreview] = useState(initialSettings.qris_image_url || '');
+  const [qrisCode, setQrisCode] = useState('');
+  const [savingQrisCode, setSavingQrisCode] = useState(false);
   const [uploadingQris, setUploadingQris] = useState(false);
   const [togglingKey, setTogglingKey] = useState('');
   const [saving, setSaving] = useState(false);
 
   const trackingEnabled = Boolean(form.order_tracking_enabled ?? true);
   const whatsappCheckoutEnabled = Boolean(form.whatsapp_checkout_enabled ?? true);
+  const qrisConfigured = Boolean(form.qris_configured);
+  const qrisEnabled = qrisConfigured && Boolean(form.qris_enabled);
+  const qrisDynamic = qrisConfigured && Boolean(form.qris_dynamic);
   const promoBannerEnabled = Boolean(form.promo_banner_enabled ?? true);
 
   const handleToggleFeature = async (key, nextValue, messages) => {
     setTogglingKey(key);
     try {
       await adminApi.updateSettings({ [key]: nextValue });
-      setForm({ ...form, [key]: nextValue });
+      setForm((prev) => ({ ...prev, [key]: nextValue }));
       toast.success(nextValue ? messages.on : messages.off);
       qc.invalidateQueries({ queryKey: ['admin-settings'] });
       qc.invalidateQueries({ queryKey: ['store-config'] });
@@ -55,8 +59,10 @@ function SettingsEditor({ initialSettings }) {
           account_holder: (b.account_holder || '').trim(),
         }));
 
+      // QRIS status has its own switch and upload, so it is never saved from here.
+      const { qris_enabled: _enabled, qris_configured: _configured, qris_dynamic: _dynamic, ...rest } = form;
       await adminApi.updateSettings({
-        ...form,
+        ...rest,
         order_tracking_enabled: trackingEnabled,
         whatsapp_checkout_enabled: whatsappCheckoutEnabled,
         promo_banner_enabled: promoBannerEnabled,
@@ -72,6 +78,27 @@ function SettingsEditor({ initialSettings }) {
     }
   };
 
+  const applyQrisState = (res) => {
+    setForm((prev) => ({ ...prev, ...res.data }));
+    if (res.data?.qris_dynamic) toast.success(res.message);
+    else toast.warning(res.message, { duration: 9000 });
+    qc.invalidateQueries({ queryKey: ['admin-settings'] });
+    qc.invalidateQueries({ queryKey: ['store-config'] });
+  };
+
+  const handleSaveQrisCode = async () => {
+    if (!qrisCode.trim()) return;
+    setSavingQrisCode(true);
+    try {
+      applyQrisState(await adminApi.saveQrisPayload(qrisCode.trim()));
+      setQrisCode('');
+    } catch (err) {
+      toast.error(extractApiError(err));
+    } finally {
+      setSavingQrisCode(false);
+    }
+  };
+
   const handleUploadQris = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -80,11 +107,7 @@ function SettingsEditor({ initialSettings }) {
     fd.append('qris_image', file);
     setUploadingQris(true);
     try {
-      const res = await adminApi.uploadQrisImage(fd);
-      setQrisPreview(res.data?.qris_image_url || '');
-      toast.success('Gambar QRIS resmi berhasil diperbarui.');
-      qc.invalidateQueries({ queryKey: ['admin-settings'] });
-      qc.invalidateQueries({ queryKey: ['store-config'] });
+      applyQrisState(await adminApi.uploadQrisImage(fd));
     } catch (err) {
       toast.error(extractApiError(err));
     } finally {
@@ -309,6 +332,67 @@ function SettingsEditor({ initialSettings }) {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center border-t border-[#E5E7EB] pt-4">
+          <div className="md:col-span-12 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="font-heritage text-lg font-semibold text-[#13462E]">Pembayaran QRIS</h2>
+                <span
+                  className={`px-2 py-0.5 rounded-sm text-[11px] font-semibold uppercase border ${
+                    qrisEnabled
+                      ? 'bg-[#EBF3EA] text-[#13462E] border-[#13462E]/25'
+                      : 'bg-stone-100 text-stone-600 border-stone-300'
+                  }`}
+                >
+                  {!qrisConfigured ? 'Belum ada QRIS' : qrisEnabled ? 'Aktif' : 'Nonaktif'}
+                </span>
+                {qrisConfigured && (
+                  <span
+                    className={`px-2 py-0.5 rounded-sm text-[11px] font-semibold uppercase border ${
+                      qrisDynamic
+                        ? 'bg-[#EBF3EA] text-[#13462E] border-[#13462E]/25'
+                        : 'bg-[#FFEFD4] text-[#937121] border-[#C9A24D]/60'
+                    }`}
+                  >
+                    {qrisDynamic ? 'Nominal otomatis' : 'Nominal manual'}
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-[#5C5F60]">
+                {!qrisConfigured
+                  ? 'Unggah gambar QRIS dulu. Selama belum ada, pilihan QRIS tidak tampil ke pembeli.'
+                  : qrisDynamic
+                    ? 'QR dibuat khusus per pesanan dan nominalnya mengikuti total tagihan.'
+                    : 'Kode belum terbaca, jadi pembeli melihat gambar QRIS biasa dan mengetik nominal sendiri.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={qrisEnabled}
+              aria-label="Aktifkan pembayaran QRIS"
+              disabled={!qrisConfigured || togglingKey === 'qris_enabled'}
+              onClick={() =>
+                handleToggleFeature('qris_enabled', !qrisEnabled, {
+                  on: 'Pembayaran QRIS diaktifkan.',
+                  off: 'Pembayaran QRIS dinonaktifkan.',
+                })
+              }
+              className={`inline-flex items-center gap-2.5 px-4 py-2 rounded-sm border text-xs font-semibold shrink-0 self-start transition-colors ${
+                qrisEnabled
+                  ? 'bg-[#13462E] text-white border-[#13462E] hover:bg-[#191C1E]'
+                  : 'bg-white text-[#191C1E] border-[#E5E7EB] hover:border-[#13462E]'
+              } disabled:opacity-50 disabled:cursor-not-allowed`}
+            >
+              <span className={`w-8 h-4 rounded-full relative transition-colors ${qrisEnabled ? 'bg-[#C9A24D]' : 'bg-stone-300'}`}>
+                <span
+                  className={`w-3 h-3 rounded-full bg-white absolute top-0.5 transition-all ${
+                    qrisEnabled ? 'left-[18px]' : 'left-0.5'
+                  }`}
+                />
+              </span>
+              <span>{togglingKey === 'qris_enabled' ? '...' : qrisEnabled ? 'ON' : 'OFF'}</span>
+            </button>
+          </div>
           <div className="md:col-span-8 space-y-3">
             <div>
               <label className="block text-xs font-semibold mb-1">Nama Merchant QRIS</label>
@@ -320,12 +404,41 @@ function SettingsEditor({ initialSettings }) {
                 <span>{uploadingQris ? 'Mengunggah QRIS...' : 'Unggah Gambar QRIS Resmi'}</span>
                 <input type="file" accept=".jpg,.jpeg,.png,.webp" disabled={uploadingQris} onChange={handleUploadQris} className="hidden" />
               </label>
-              <p className="text-[11px] text-[#5C5F60] mt-1">Format JPG, PNG, atau WebP (maks. 5MB).</p>
+              <p className="text-[11px] text-[#5C5F60] mt-1">Gunakan QRIS statis (tanpa nominal). Format JPG, PNG, atau WebP (maks. 5MB).</p>
             </div>
+            {qrisConfigured && !qrisDynamic && (
+              <div>
+                <label htmlFor="qris-code" className="block text-xs font-semibold mb-1">Atau tempel teks kode QRIS</label>
+                <div className="flex gap-2">
+                  <input
+                    id="qris-code"
+                    value={qrisCode}
+                    onChange={(e) => setQrisCode(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleSaveQrisCode();
+                      }
+                    }}
+                    placeholder="00020101021126..."
+                    className="flex-1 min-w-0 rounded-sm border border-[#E5E7EB] px-3 py-2 font-mono text-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleSaveQrisCode}
+                    disabled={savingQrisCode || !qrisCode.trim()}
+                    className="px-3.5 py-2 rounded-sm border border-[#E5E7EB] text-xs font-semibold hover:border-[#13462E] disabled:opacity-50"
+                  >
+                    {savingQrisCode ? 'Menyimpan...' : 'Simpan Kode'}
+                  </button>
+                </div>
+                <p className="text-[11px] text-[#5C5F60] mt-1">Pindai QRIS dengan aplikasi pembaca QR biasa, lalu salin teks hasilnya ke sini.</p>
+              </div>
+            )}
           </div>
           <div className="md:col-span-4 flex justify-start md:justify-end">
-            {qrisPreview ? (
-              <img src={qrisPreview} alt="Preview QRIS" className="w-28 h-28 object-contain bg-[#F4F5F7] p-2 rounded-sm border border-[#E5E7EB]" />
+            {form.qris_image_url ? (
+              <img src={form.qris_image_url} alt="Preview QRIS" className="w-28 h-28 object-contain bg-[#F4F5F7] p-2 rounded-sm border border-[#E5E7EB]" />
             ) : (
               <div className="w-28 h-28 bg-[#F4F5F7] rounded-sm border border-[#E5E7EB] flex items-center justify-center text-xs text-[#5C5F60]">
                 Belum ada QRIS
@@ -413,7 +526,7 @@ export function AdminSettingsPage() {
         <h1 className="font-heritage text-2xl sm:text-3xl font-semibold text-[#13462E]">Pengaturan Toko &amp; PO</h1>
         <p className="text-sm text-[#5C5F60]">Khusus Super Admin — kelola identitas toko, rekening bank, QRIS resmi, ongkir, serta parameter default Purchase Order.</p>
       </div>
-      <SettingsEditor key={settings.qris_image_url || 'settings'} initialSettings={settings} />
+      <SettingsEditor initialSettings={settings} />
     </div>
   );
 }
