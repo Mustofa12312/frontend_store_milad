@@ -7,7 +7,9 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useBestSellers, useCategories, useFeaturedProducts, useProducts, useStoreConfig } from '../hooks/useStoreQueries';
 import { formatRupiah } from '../utils/formatters';
 
-const FALLBACK_HERO_IMG = '/storage/produk/peci-2-abad-rawat-cipta.jpeg';
+const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/api\/v1\/?$/, '');
+const storageAsset = (path) => `${API_ORIGIN === '/api/v1' ? '' : API_ORIGIN}/storage/${path}`;
+const FALLBACK_HERO_IMG = storageAsset('produk/peci-2-abad-rawat-cipta.jpeg');
 
 export function HomePage() {
   useDocumentTitle(
@@ -366,7 +368,7 @@ export function HomePage() {
             {/* Left Banner: Edisi Busana & Peci */}
             <article className="relative h-80 sm:h-96 rounded-sm overflow-hidden group bg-[#191C1E]">
               <img
-                src="/storage/produk/kaos-rawat-cipta-hitam-detail.jpeg"
+                src={storageAsset('produk/kaos-rawat-cipta-hitam-detail.jpeg')}
                 alt="Edisi Busana & Peci Panyeppen Heritage"
                 loading="lazy"
                 className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-250 ease-out"
@@ -396,7 +398,7 @@ export function HomePage() {
             {/* Right Banner: Paket Bundling Milad */}
             <article className="relative h-80 sm:h-96 rounded-sm overflow-hidden group bg-[#191C1E]">
               <img
-                src="/storage/produk/kaos-rawat-cipta-putih.jpeg"
+                src={storageAsset('produk/kaos-rawat-cipta-putih.jpeg')}
                 alt="Paket Bundling Milad 2 Abad Panyeppen"
                 loading="lazy"
                 className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-250 ease-out"
