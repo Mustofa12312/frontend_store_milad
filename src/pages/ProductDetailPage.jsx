@@ -100,8 +100,8 @@ export function ProductDetailPage() {
   };
 
   return (
-    <div className="max-w-[1280px] mx-auto px-6 lg:px-12 py-10">
-      <div className="mb-8 flex items-center gap-2 text-xs text-[#5C5F60]">
+    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 py-6 sm:py-10 pb-24 md:pb-10">
+      <div className="mb-5 sm:mb-8 flex items-center gap-2 text-xs text-[#5C5F60] overflow-x-auto no-scrollbar whitespace-nowrap">
         <Link to="/" className="hover:text-[#13462E]">Beranda</Link>
         <span>/</span>
         <Link to="/products" className="hover:text-[#13462E]">Katalog</Link>
@@ -397,7 +397,7 @@ export function ProductDetailPage() {
                 Lihat Semua &rarr;
               </Link>
             </div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
               {related.map((item) => (
                 <ProductCard key={item.id} product={item} />
               ))}
@@ -405,6 +405,53 @@ export function ProductDetailPage() {
           </section>
         );
       })()}
+
+      {/* Sticky Mobile Action Bar */}
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E5E7EB] px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(19,70,46,0.08)]">
+        <div className="flex items-center gap-2.5">
+          <div className="min-w-0 pr-1">
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#5C5F60]">
+              {isPreorderMode ? 'Pre-Order' : 'Total'} ({safeQuantity}×)
+            </div>
+            <div className="text-sm font-bold text-[#13462E] tabular-nums truncate">
+              {formatRupiah(displayPrice * safeQuantity)}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 flex-1 justify-end">
+            {config?.whatsapp_checkout_enabled !== false && (
+              <button
+                type="button"
+                disabled={maxOrderQty <= 0}
+                onClick={() => handleAdd('whatsapp')}
+                aria-label="Beli lewat WhatsApp"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-sm bg-[#EBF3EA] border border-[#13462E]/30 text-[#13462E] disabled:opacity-40 shrink-0"
+              >
+                <MessageCircle className="w-4 h-4" />
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={maxOrderQty <= 0}
+              onClick={() => handleAdd(null)}
+              aria-label="Tambah ke Keranjang"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 h-10 rounded-sm bg-white border border-[#13462E] text-[#13462E] text-xs font-semibold disabled:opacity-40"
+            >
+              <ShoppingBag className="w-3.5 h-3.5" />
+              <span>+ Keranjang</span>
+            </button>
+            <button
+              type="button"
+              disabled={maxOrderQty <= 0}
+              onClick={() => handleAdd('checkout')}
+              className="inline-flex items-center justify-center gap-1.5 px-4 h-10 rounded-sm bg-[#C9A24D] border border-[#C9A24D] text-[#191C1E] text-xs font-semibold disabled:opacity-40"
+            >
+              <Zap className="w-3.5 h-3.5" />
+              <span>{isPreorderMode ? 'PO' : 'Beli'}</span>
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

@@ -117,19 +117,19 @@ export function CartDrawer({ open, onClose }) {
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.key, item.quantity - 1)}
-                        className="p-1 hover:bg-[#F4F5F7]"
+                        className="p-2 hover:bg-[#F4F5F7]"
                         aria-label="Kurangi"
                       >
-                        <Minus className="w-3 h-3" />
+                        <Minus className="w-3.5 h-3.5" />
                       </button>
-                      <span className="w-7 text-center text-xs font-semibold tabular-nums">{item.quantity}</span>
+                      <span className="w-8 text-center text-xs font-semibold tabular-nums">{item.quantity}</span>
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.key, item.quantity + 1)}
-                        className="p-1 hover:bg-[#F4F5F7]"
+                        className="p-2 hover:bg-[#F4F5F7]"
                         aria-label="Tambah"
                       >
-                        <Plus className="w-3 h-3" />
+                        <Plus className="w-3.5 h-3.5" />
                       </button>
                     </div>
 
@@ -144,7 +144,7 @@ export function CartDrawer({ open, onClose }) {
         </div>
 
         {items.length > 0 && (
-          <div className="p-6 bg-[#F4F5F7] border-t border-[#E5E7EB] space-y-4">
+          <div className="p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] bg-[#F4F5F7] border-t border-[#E5E7EB] space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-sm text-[#5C5F60]">Subtotal ({totalQty} item)</span>
               <span className="text-lg font-semibold text-[#13462E] tabular-nums">{formatRupiah(subtotal)}</span>

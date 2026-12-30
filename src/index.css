@@ -29,11 +29,21 @@
     scroll-behavior: smooth;
     color: #191C1E;
     background-color: #FFFFFF;
+    -webkit-tap-highlight-color: transparent;
   }
 
   h1, h2, .font-heritage {
     font-family: var(--font-serif);
   }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 .hero-numeral-outline {

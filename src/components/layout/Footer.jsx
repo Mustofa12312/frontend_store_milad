@@ -9,8 +9,8 @@ export function Footer() {
   };
 
   return (
-    <footer className="bg-white border-t border-[#E5E7EB] py-10">
-      <div className="max-w-[1280px] mx-auto px-6 lg:px-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+    <footer className="bg-white border-t border-[#E5E7EB] py-8 sm:py-10">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 sm:gap-6">
         <div className="space-y-1">
           <p className="text-sm font-semibold text-[#13462E]">
             {config?.store_name || 'Panyeppen Heritage'} — Official Milad Store

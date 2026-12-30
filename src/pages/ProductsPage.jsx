@@ -62,38 +62,223 @@ export function ProductsPage() {
   return (
     <div className="bg-white">
       <section className="bg-[#ECEFF4] border-b border-[#E5E7EB]">
-        <div className="max-w-[1280px] mx-auto px-6 lg:px-12 py-10">
-          <div className="flex items-center gap-3 mb-2">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 py-6 sm:py-10">
+          <div className="flex items-center gap-2.5 sm:gap-3 mb-1.5 sm:mb-2">
             <span className="w-0.5 h-4 bg-[#13462E] inline-block" aria-hidden="true" />
-            <span className="text-xs font-semibold uppercase tracking-widest text-[#13462E]">Katalog Resmi</span>
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-widest text-[#13462E]">Katalog Resmi</span>
           </div>
-          <h1 className="font-heritage text-3xl sm:text-4xl font-semibold text-[#13462E]">
+          <h1 className="font-heritage text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#13462E]">
             Suvenir Milad 2 Abad
           </h1>
-          <p className="text-sm text-[#5C5F60] mt-1 tabular-nums">
+          <p className="text-xs sm:text-sm text-[#5C5F60] mt-1 tabular-nums">
             Menampilkan {meta.total} produk tersedia untuk dipesan tanpa perlu membuat akun.
           </p>
         </div>
       </section>
 
-      <div className="max-w-[1280px] mx-auto px-6 lg:px-12 py-10">
-        <div className="lg:hidden mb-4">
-          <button
-            type="button"
-            onClick={() => setMobileFilterOpen((v) => !v)}
-            className="w-full flex items-center justify-between px-4 py-2.5 rounded-sm bg-[#F4F5F7] border border-[#E5E7EB] text-xs font-semibold text-[#13462E]"
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 py-5 sm:py-10">
+        {/* Mobile Quick Search & Horizontal Pill Filters */}
+        <div className="lg:hidden space-y-3 mb-5">
+          <form
+            onSubmit={handleFilterSubmit}
+            className="flex items-center gap-2"
           >
-            <span className="inline-flex items-center gap-2">
+            <div className="relative flex-1">
+              <input
+                type="search"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Cari koko, peci, paket..."
+                className="w-full rounded-sm border border-[#E5E7EB] bg-[#F6F6F6] pl-3.5 pr-9 py-2.5 text-sm focus:outline-none focus:border-[#13462E] focus:bg-white"
+              />
+              <button type="submit" aria-label="Cari" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5C5F60]">
+                <Search className="w-4 h-4" />
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMobileFilterOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-sm bg-white border border-[#E5E7EB] text-xs font-semibold text-[#13462E] shrink-0"
+            >
               <Filter className="w-4 h-4" />
-              <span>Filter &amp; Pencarian</span>
-            </span>
-            <span>{mobileFilterOpen ? 'Sembunyikan' : 'Tampilkan'}</span>
-          </button>
+              <span>Filter</span>
+            </button>
+          </form>
+
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 pb-1">
+            <button
+              type="button"
+              onClick={() => updateParam({ category: '', bundle: '', availability: '', preorder: '' })}
+              className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                !queryParams.category && queryParams.bundle === undefined && !queryParams.availability
+                  ? 'bg-[#13462E] text-white'
+                  : 'bg-[#F4F5F7] text-[#191C1E] border border-[#E5E7EB]'
+              }`}
+            >
+              Semua
+            </button>
+            <button
+              type="button"
+              onClick={() => updateParam({ bundle: queryParams.bundle === '1' ? '' : '1' })}
+              className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                queryParams.bundle === '1'
+                  ? 'bg-[#C9A24D] text-[#191C1E]'
+                  : 'bg-[#FFEFD4] text-[#937121] border border-[#C9A24D]/60'
+              }`}
+            >
+              Paket &amp; Bundling
+            </button>
+            <button
+              type="button"
+              onClick={() => updateParam({ availability: queryParams.availability === 'preorder' ? '' : 'preorder', preorder: '' })}
+              className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                queryParams.availability === 'preorder'
+                  ? 'bg-[#13462E] text-white'
+                  : 'bg-[#F4F5F7] text-[#191C1E] border border-[#E5E7EB]'
+              }`}
+            >
+              Pre-Order
+            </button>
+            {(categories || []).map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => updateParam({ category: queryParams.category === cat.slug ? '' : cat.slug })}
+                className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                  queryParams.category === cat.slug
+                    ? 'bg-[#13462E] text-white'
+                    : 'bg-[#F4F5F7] text-[#191C1E] border border-[#E5E7EB]'
+                }`}
+              >
+                {cat.name}
+              </button>
+            ))}
+          </div>
         </div>
 
+        {/* Mobile Filter Bottom Sheet */}
+        {mobileFilterOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden flex items-end" role="dialog" aria-modal="true" aria-label="Filter Produk">
+            <button
+              type="button"
+              aria-label="Tutup filter"
+              onClick={() => setMobileFilterOpen(false)}
+              className="fixed inset-0 bg-[#191C1E]/45"
+            />
+            <div className="relative z-10 w-full max-h-[85vh] bg-white rounded-t-xl border-t border-[#E5E7EB] overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-5">
+              <div className="w-10 h-1 rounded-full bg-[#E5E7EB] mx-auto" aria-hidden="true" />
+              <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
+                <h2 className="font-heritage text-lg font-semibold text-[#13462E]">Filter Katalog</h2>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetFilters();
+                      setMobileFilterOpen(false);
+                    }}
+                    className="text-xs font-semibold text-[#5C5F60]"
+                  >
+                    Reset
+                  </button>
+                  <button type="button" onClick={() => setMobileFilterOpen(false)} aria-label="Tutup">
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-4 text-xs">
+                <div>
+                  <div className="font-semibold text-[#191C1E] mb-2">Tipe Produk</div>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { value: '', label: 'Semua' },
+                      { value: '1', label: 'Paket & Bundling' },
+                      { value: '0', label: 'Produk Satuan' },
+                    ].map((opt) => (
+                      <button
+                        key={opt.value || 'm-all-type'}
+                        type="button"
+                        onClick={() => updateParam({ bundle: opt.value })}
+                        className={`px-3 py-2 rounded-sm font-semibold border ${
+                          (queryParams.bundle ?? '') === opt.value
+                            ? 'bg-[#13462E] text-white border-[#13462E]'
+                            : 'bg-[#F4F5F7] text-[#191C1E] border-[#E5E7EB]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="font-semibold text-[#191C1E] mb-2">Ketersediaan</div>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { value: '', label: 'Semua' },
+                      { value: 'ready', label: 'Ready Stock' },
+                      { value: 'preorder', label: 'Pre-Order' },
+                    ].map((opt) => (
+                      <button
+                        key={opt.value || 'm-all-avail'}
+                        type="button"
+                        onClick={() => updateParam({ availability: opt.value, preorder: '' })}
+                        className={`px-3 py-2 rounded-sm font-semibold border ${
+                          (queryParams.availability || '') === opt.value
+                            ? 'bg-[#13462E] text-white border-[#13462E]'
+                            : 'bg-[#F4F5F7] text-[#191C1E] border-[#E5E7EB]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="font-semibold text-[#191C1E] mb-2">Rentang Harga (Rp)</div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="Harga Min"
+                      value={minPriceInput}
+                      onChange={(e) => setMinPriceInput(e.target.value)}
+                      className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2"
+                    />
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="Harga Maks"
+                      value={maxPriceInput}
+                      onChange={(e) => setMaxPriceInput(e.target.value)}
+                      className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  updateParam({
+                    search: searchInput.trim(),
+                    min_price: minPriceInput.trim(),
+                    max_price: maxPriceInput.trim(),
+                  });
+                  setMobileFilterOpen(false);
+                }}
+                className="w-full py-3 rounded-sm bg-[#C9A24D] text-[#191C1E] text-sm font-semibold"
+              >
+                Terapkan Filter
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Sidebar Filter */}
-          <aside className={`${mobileFilterOpen ? 'block' : 'hidden'} lg:block lg:col-span-3 space-y-6`}>
+          {/* Desktop Sidebar Filter */}
+          <aside className="hidden lg:block lg:col-span-3 space-y-6">
             <form onSubmit={handleFilterSubmit} className="bg-[#F4F5F7] rounded-sm border border-[#E5E7EB] p-5 space-y-5">
               <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
                 <div className="flex items-center gap-2 text-sm font-semibold text-[#13462E]">
@@ -310,7 +495,7 @@ export function ProductsPage() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 lg:gap-6">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 lg:gap-6">
                 {products.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}

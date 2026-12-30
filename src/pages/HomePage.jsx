@@ -87,29 +87,29 @@ export function HomePage() {
         onMouseEnter={() => setHeroPaused(true)}
         onMouseLeave={() => setHeroPaused(false)}
       >
-        <div className="max-w-[1280px] mx-auto px-6 lg:px-12 py-12 lg:py-16 relative">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 py-7 sm:py-10 lg:py-16 relative">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 sm:gap-8 lg:gap-12">
             {/* Left Column: Editorial Copy & Dual Action */}
-            <div className="lg:col-span-6 relative z-10 flex flex-col items-start gap-5">
-              <div className="flex items-center gap-3">
+            <div className="lg:col-span-6 relative z-10 flex flex-col items-start gap-3.5 sm:gap-5">
+              <div className="flex items-center gap-2.5 sm:gap-3">
                 <span className="w-0.5 h-4 bg-[#13462E] inline-block" aria-hidden="true" />
-                <span className="text-xs font-semibold text-[#13462E] uppercase tracking-widest">
+                <span className="text-[11px] sm:text-xs font-semibold text-[#13462E] uppercase tracking-widest">
                   EDISI RESMI MILAD 2 ABAD · 1826–2026
                 </span>
               </div>
 
-              <h1 className="font-heritage text-[34px] leading-[40px] lg:text-[52px] lg:leading-[60px] font-semibold tracking-tight text-[#13462E] text-balance">
+              <h1 className="font-heritage text-[30px] leading-[36px] sm:text-[38px] sm:leading-[44px] lg:text-[52px] lg:leading-[60px] font-semibold tracking-tight text-[#13462E] text-balance">
                 Koleksi Warisan Dua Abad
               </h1>
 
-              <p className="text-base leading-[26px] text-[#5C5F60] max-w-prose">
+              <p className="text-sm sm:text-base leading-[22px] sm:leading-[26px] text-[#5C5F60] max-w-prose">
                 Suvenir resmi Pondok Pesantren Miftahul Ulum Panyeppen dalam peringatan dua abad pengabdian ilmu. Belanja langsung tanpa perlu membuat akun.
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1 w-full sm:w-auto">
                 <Link
                   to="/products"
-                  className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-[#C9A24D] text-[#191C1E] rounded-sm border border-[#C9A24D] hover:bg-[#FFEFD4] transition-colors duration-150 ease-out text-sm font-semibold"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 sm:px-7 py-3 sm:py-3.5 bg-[#C9A24D] text-[#191C1E] rounded-sm border border-[#C9A24D] hover:bg-[#FFEFD4] transition-colors duration-150 ease-out text-xs sm:text-sm font-semibold"
                 >
                   <span>Jelajahi Katalog</span>
                   <ArrowRight className="w-4 h-4" />
@@ -117,7 +117,7 @@ export function HomePage() {
                 {config?.order_tracking_enabled !== false && (
                   <Link
                     to="/tracking"
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-white text-[#13462E] rounded-sm border border-[#E5E7EB] hover:border-[#13462E] transition-colors duration-150 ease-out text-sm font-semibold"
+                    className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 sm:py-3.5 bg-white text-[#13462E] rounded-sm border border-[#E5E7EB] hover:border-[#13462E] transition-colors duration-150 ease-out text-xs sm:text-sm font-semibold"
                   >
                     <Truck className="w-4 h-4" />
                     <span>Lacak Pesanan</span>
@@ -125,7 +125,7 @@ export function HomePage() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-xs text-[#5C5F60]">
+              <div className="flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-1.5 pt-1 text-[11px] sm:text-xs text-[#5C5F60]">
                 <span className="inline-flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-[#C9A24D]" /> Ready &amp; Pre-Order
                 </span>
@@ -272,101 +272,155 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 2. "TELUSURI KOLEKSI" (ASYMMETRIC 4-COLUMN CATEGORIES SECTION) */}
-      <section className="py-16 lg:py-20 bg-white">
-        <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
+      {/* MOBILE QUICK PILLS */}
+      <section className="lg:hidden bg-white border-b border-[#E5E7EB] py-3">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar px-4">
+          <Link
+            to="/products"
+            className="shrink-0 px-3.5 py-1.5 rounded-full bg-[#13462E] text-white text-xs font-semibold"
+          >
+            Semua Koleksi
+          </Link>
+          <Link
+            to="/products?bundle=1"
+            className="shrink-0 px-3.5 py-1.5 rounded-full bg-[#FFEFD4] text-[#937121] border border-[#C9A24D]/60 text-xs font-semibold"
+          >
+            Paket Hemat &amp; Lengkap
+          </Link>
+          <Link
+            to="/products?availability=preorder"
+            className="shrink-0 px-3.5 py-1.5 rounded-full bg-[#F4F5F7] text-[#191C1E] border border-[#E5E7EB] text-xs font-semibold"
+          >
+            Pre-Order
+          </Link>
+          {(categories || []).map((cat) => (
+            <Link
+              key={cat.id}
+              to={`/products?category=${cat.slug}`}
+              className="shrink-0 px-3.5 py-1.5 rounded-full bg-[#F4F5F7] text-[#191C1E] border border-[#E5E7EB] text-xs font-semibold"
+            >
+              {cat.name}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* 2. "TELUSURI KOLEKSI" (HORIZONTAL SWIPE ON MOBILE, 4-COLUMN GRID ON DESKTOP) */}
+      <section className="py-10 sm:py-14 lg:py-20 bg-white">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12">
           {loadingCats ? (
             <LoadingGrid count={4} />
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
-              {/* Column 1: Header Block */}
-              <div className="flex flex-col justify-between py-2 pr-4">
-                <div className="space-y-3">
-                  <span className="text-xs font-semibold text-[#5C5F60] uppercase tracking-widest block">
+            <div className="space-y-5 lg:space-y-0">
+              {/* Mobile Header */}
+              <div className="flex items-end justify-between gap-3 lg:hidden">
+                <div>
+                  <span className="text-[11px] font-semibold text-[#5C5F60] uppercase tracking-widest block">
                     Kategori Pilihan
                   </span>
-                  <h2 className="font-heritage text-[26px] leading-[32px] lg:text-[34px] lg:leading-[42px] font-semibold text-[#13462E] text-balance">
+                  <h2 className="font-heritage text-2xl font-semibold text-[#13462E]">
                     Telusuri Koleksi
                   </h2>
-                  <p className="text-sm text-[#5C5F60] tabular-nums">
-                    {(categories || []).length} Kategori Resmi Milad 2 Abad
-                  </p>
-                </div>
-
-                <div className="pt-6 lg:pt-0">
-                  <Link
-                    to="/products"
-                    className="inline-flex items-center gap-2 text-xs font-semibold text-[#191C1E] border-b border-[#191C1E] pb-1 hover:text-[#13462E] hover:border-[#13462E] transition-colors duration-150 uppercase tracking-wider"
-                  >
-                    <span>SEMUA PRODUK</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-
-              {/* Categories Cards (Columns 2-4 + Second Row) */}
-              {(categories || []).slice(0, 6).map((cat) => (
-                <Link
-                  key={cat.id}
-                  to={`/products?category=${cat.slug}`}
-                  className="flex flex-col gap-3 group"
-                >
-                  <div className="aspect-square bg-[#F4F5F7] rounded-sm border border-[#E5E7EB] overflow-hidden flex items-center justify-center p-4 group-hover:border-[#13462E] transition-colors duration-150">
-                    {cat.image_url ? (
-                      <img
-                        src={cat.image_url}
-                        alt={cat.name}
-                        loading="lazy"
-                        className="w-full h-full object-contain rounded-sm group-hover:scale-[1.03] transition-transform duration-250 ease-out"
-                      />
-                    ) : (
-                      <span className="font-heritage text-sm text-[#5C5F60]">{cat.name}</span>
-                    )}
-                  </div>
-                  <header className="flex items-baseline justify-between gap-2">
-                    <h3 className="text-base font-semibold text-[#191C1E] group-hover:text-[#13462E] transition-colors duration-150 flex items-center gap-1">
-                      <span>{cat.name}</span>
-                      <ArrowRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150" />
-                    </h3>
-                    <span className="text-[13px] text-[#5C5F60] tabular-nums shrink-0">
-                      {cat.products_count ?? 0} produk
-                    </span>
-                  </header>
-                </Link>
-              ))}
-
-              {/* 8th Grid Slot: Editorial 2-Century Archive Note */}
-              <div className="bg-[#F6F6F6] border border-[#E5E7EB] rounded-sm p-6 flex flex-col justify-between aspect-square">
-                <div className="space-y-2">
-                  <span className="text-xs font-semibold text-[#13462E] uppercase tracking-widest block">
-                    1826 — 2026
-                  </span>
-                  <h3 className="font-heritage text-2xl font-semibold text-[#13462E]">
-                    Warisan Keilmuan
-                  </h3>
-                  <p className="text-[13px] text-[#5C5F60] leading-relaxed">
-                    Setiap cenderamata dikurasi khusus untuk mengenang dua abad perjalanan Pondok Pesantren Panyeppen.
-                  </p>
                 </div>
                 <Link
                   to="/products"
-                  className="inline-flex items-center gap-2 text-xs font-semibold text-[#13462E] hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#13462E] shrink-0"
                 >
-                  <span>Lihat Katalog Lengkap</span>
+                  <span>Semua</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
+              </div>
+
+              <div className="flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-2 -mx-4 px-4 no-scrollbar lg:mx-0 lg:px-0 lg:pb-0 lg:grid lg:grid-cols-4 lg:gap-6 items-stretch">
+                {/* Column 1: Desktop Header Block */}
+                <div className="hidden lg:flex flex-col justify-between py-2 pr-4">
+                  <div className="space-y-3">
+                    <span className="text-xs font-semibold text-[#5C5F60] uppercase tracking-widest block">
+                      Kategori Pilihan
+                    </span>
+                    <h2 className="font-heritage text-[26px] leading-[32px] lg:text-[34px] lg:leading-[42px] font-semibold text-[#13462E] text-balance">
+                      Telusuri Koleksi
+                    </h2>
+                    <p className="text-sm text-[#5C5F60] tabular-nums">
+                      {(categories || []).length} Kategori Resmi Milad 2 Abad
+                    </p>
+                  </div>
+
+                  <div className="pt-6 lg:pt-0">
+                    <Link
+                      to="/products"
+                      className="inline-flex items-center gap-2 text-xs font-semibold text-[#191C1E] border-b border-[#191C1E] pb-1 hover:text-[#13462E] hover:border-[#13462E] transition-colors duration-150 uppercase tracking-wider"
+                    >
+                      <span>SEMUA PRODUK</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </div>
+
+                {/* Categories Cards */}
+                {(categories || []).slice(0, 6).map((cat) => (
+                  <Link
+                    key={cat.id}
+                    to={`/products?category=${cat.slug}`}
+                    className="w-[152px] sm:w-[196px] lg:w-auto shrink-0 snap-start flex flex-col gap-2.5 sm:gap-3 group"
+                  >
+                    <div className="aspect-square bg-[#F4F5F7] rounded-sm border border-[#E5E7EB] overflow-hidden flex items-center justify-center p-3 sm:p-4 group-hover:border-[#13462E] transition-colors duration-150">
+                      {cat.image_url ? (
+                        <img
+                          src={cat.image_url}
+                          alt={cat.name}
+                          loading="lazy"
+                          className="w-full h-full object-contain rounded-sm group-hover:scale-[1.03] transition-transform duration-250 ease-out"
+                        />
+                      ) : (
+                        <span className="font-heritage text-sm text-[#5C5F60] text-center">{cat.name}</span>
+                      )}
+                    </div>
+                    <header className="flex items-baseline justify-between gap-2">
+                      <h3 className="text-sm sm:text-base font-semibold text-[#191C1E] group-hover:text-[#13462E] transition-colors duration-150 flex items-center gap-1 line-clamp-1">
+                        <span>{cat.name}</span>
+                        <ArrowRight className="hidden sm:inline w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150" />
+                      </h3>
+                      <span className="text-[11px] sm:text-[13px] text-[#5C5F60] tabular-nums shrink-0">
+                        {cat.products_count ?? 0}
+                      </span>
+                    </header>
+                  </Link>
+                ))}
+
+                {/* 8th Grid Slot: Editorial 2-Century Archive Note */}
+                <div className="w-[210px] sm:w-[240px] lg:w-auto shrink-0 snap-start bg-[#F6F6F6] border border-[#E5E7EB] rounded-sm p-5 sm:p-6 flex flex-col justify-between aspect-square">
+                  <div className="space-y-2">
+                    <span className="text-xs font-semibold text-[#13462E] uppercase tracking-widest block">
+                      1826 — 2026
+                    </span>
+                    <h3 className="font-heritage text-xl sm:text-2xl font-semibold text-[#13462E]">
+                      Warisan Keilmuan
+                    </h3>
+                    <p className="text-xs sm:text-[13px] text-[#5C5F60] leading-relaxed">
+                      Setiap cenderamata dikurasi khusus untuk mengenang dua abad perjalanan Pondok Pesantren Panyeppen.
+                    </p>
+                  </div>
+                  <Link
+                    to="/products"
+                    className="inline-flex items-center gap-2 text-xs font-semibold text-[#13462E] hover:underline"
+                  >
+                    <span>Lihat Katalog Lengkap</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
               </div>
             </div>
           )}
         </div>
       </section>
 
-      {/* 3. DUAL FEATURE BANNER (2-COLUMN PROMO SPLIT) */}
-      <section className="py-4 bg-white">
-        <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {/* 3. DUAL FEATURE BANNER (SWIPEABLE ON MOBILE, 2-COLUMN SPLIT ON DESKTOP) */}
+      <section className="py-2 sm:py-4 bg-white">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12">
+          <div className="flex overflow-x-auto snap-x snap-mandatory gap-3.5 -mx-4 px-4 pb-2 no-scrollbar md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 md:gap-6">
             {/* Left Banner: Edisi Busana & Peci */}
-            <article className="relative h-80 sm:h-96 rounded-sm overflow-hidden group bg-[#191C1E]">
+            <article className="min-w-[85%] sm:min-w-[70%] md:min-w-0 snap-center relative h-56 sm:h-72 md:h-96 rounded-sm overflow-hidden group bg-[#191C1E]">
               <img
                 src={storageAsset('produk/kaos-rawat-cipta-hitam-detail.jpeg')}
                 alt="Edisi Busana & Peci Panyeppen Heritage"
@@ -374,20 +428,20 @@ export function HomePage() {
                 className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-250 ease-out"
               />
               <div className="absolute inset-0 bg-[#191C1E]/65" aria-hidden="true" />
-              <div className="absolute inset-4 border border-white/40 flex flex-col items-center justify-center text-center p-6 gap-3">
-                <span className="text-xs font-semibold text-white uppercase tracking-widest">
+              <div className="absolute inset-3 sm:inset-4 border border-white/40 flex flex-col items-center justify-center text-center p-4 sm:p-6 gap-2 sm:gap-3">
+                <span className="text-[10px] sm:text-xs font-semibold text-white uppercase tracking-widest">
                   KOLEKSI BUSANA
                 </span>
-                <h3 className="font-heritage text-[26px] lg:text-[34px] font-semibold text-white">
+                <h3 className="font-heritage text-xl sm:text-[26px] lg:text-[34px] font-semibold text-white">
                   Edisi Busana &amp; Peci
                 </h3>
-                <p className="text-sm text-white/90 max-w-xs">
+                <p className="text-xs sm:text-sm text-white/90 max-w-xs line-clamp-2">
                   Kaos Rawat Cipta &amp; songkok beludru resmi Milad 2 Abad Panyeppen.
                 </p>
-                <div className="pt-2">
+                <div className="pt-1 sm:pt-2">
                   <Link
                     to="/products"
-                    className="inline-flex items-center justify-center px-5 py-2.5 bg-[#C9A24D] text-[#191C1E] rounded-sm border border-[#C9A24D] hover:bg-[#FFEFD4] transition-colors duration-150 text-sm font-semibold"
+                    className="inline-flex items-center justify-center px-4 sm:px-5 py-2 sm:py-2.5 bg-[#C9A24D] text-[#191C1E] rounded-sm border border-[#C9A24D] hover:bg-[#FFEFD4] transition-colors duration-150 text-xs sm:text-sm font-semibold"
                   >
                     Lihat Koleksi
                   </Link>
@@ -396,7 +450,7 @@ export function HomePage() {
             </article>
 
             {/* Right Banner: Paket Bundling Milad */}
-            <article className="relative h-80 sm:h-96 rounded-sm overflow-hidden group bg-[#191C1E]">
+            <article className="min-w-[85%] sm:min-w-[70%] md:min-w-0 snap-center relative h-56 sm:h-72 md:h-96 rounded-sm overflow-hidden group bg-[#191C1E]">
               <img
                 src={storageAsset('produk/kaos-rawat-cipta-putih.jpeg')}
                 alt="Paket Bundling Milad 2 Abad Panyeppen"
@@ -404,20 +458,20 @@ export function HomePage() {
                 className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-250 ease-out"
               />
               <div className="absolute inset-0 bg-[#191C1E]/65" aria-hidden="true" />
-              <div className="absolute inset-4 border border-white/40 flex flex-col items-center justify-center text-center p-6 gap-3">
-                <span className="text-xs font-semibold text-white uppercase tracking-widest">
+              <div className="absolute inset-3 sm:inset-4 border border-white/40 flex flex-col items-center justify-center text-center p-4 sm:p-6 gap-2 sm:gap-3">
+                <span className="text-[10px] sm:text-xs font-semibold text-white uppercase tracking-widest">
                   EDISI TERBATAS
                 </span>
-                <h3 className="font-heritage text-[26px] lg:text-[34px] font-semibold text-white">
+                <h3 className="font-heritage text-xl sm:text-[26px] lg:text-[34px] font-semibold text-white">
                   Paket Bundling Milad
                 </h3>
-                <p className="text-sm text-white/90 max-w-xs">
+                <p className="text-xs sm:text-sm text-white/90 max-w-xs line-clamp-2">
                   Kotak cenderamata eksklusif berisi busana, peci, dan buku sejarah resmi.
                 </p>
-                <div className="pt-2">
+                <div className="pt-1 sm:pt-2">
                   <Link
                     to="/products?bundle=1"
-                    className="inline-flex items-center justify-center px-5 py-2.5 bg-[#C9A24D] text-[#191C1E] rounded-sm border border-[#C9A24D] hover:bg-[#FFEFD4] transition-colors duration-150 text-sm font-semibold"
+                    className="inline-flex items-center justify-center px-4 sm:px-5 py-2 sm:py-2.5 bg-[#C9A24D] text-[#191C1E] rounded-sm border border-[#C9A24D] hover:bg-[#FFEFD4] transition-colors duration-150 text-xs sm:text-sm font-semibold"
                   >
                     Lihat Paket Bundling
                   </Link>
@@ -429,15 +483,24 @@ export function HomePage() {
       </section>
 
       {/* 4. "PRODUK UNGGULAN" (HOT PRODUCTS GRID) */}
-      <section className="py-16 lg:py-20 bg-white">
-        <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
+      <section className="py-10 sm:py-14 lg:py-20 bg-white">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12">
           {/* Section Header with Left Title, Center Filter Tabs, Right Button */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-8 border-b border-[#E5E7EB]">
-            <h2 className="font-heritage text-[26px] lg:text-[34px] font-semibold text-[#13462E]">
-              Produk Unggulan
-            </h2>
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6 pb-5 sm:pb-8 border-b border-[#E5E7EB]">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-heritage text-2xl sm:text-[26px] lg:text-[34px] font-semibold text-[#13462E]">
+                Produk Unggulan
+              </h2>
+              <Link
+                to="/products"
+                className="lg:hidden inline-flex items-center gap-1 text-xs font-semibold text-[#13462E]"
+              >
+                <span>Semua</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
 
-            <div role="tablist" aria-label="Filter produk unggulan" className="flex flex-wrap items-center gap-5 sm:gap-8">
+            <div role="tablist" aria-label="Filter produk unggulan" className="flex items-center gap-2 sm:gap-5 lg:gap-8 overflow-x-auto no-scrollbar -mx-4 px-4 lg:mx-0 lg:px-0">
               {[
                 { key: 'terbaru', label: 'TERBARU' },
                 { key: 'terlaris', label: 'TERLARIS' },
@@ -452,10 +515,10 @@ export function HomePage() {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setActiveTab(tab.key)}
-                    className={`pb-2 border-b-2 text-xs font-semibold uppercase tracking-wider transition-colors duration-150 ${
+                    className={`shrink-0 px-3.5 py-1.5 rounded-full lg:rounded-none lg:px-0 lg:py-0 lg:pb-2 lg:border-b-2 text-[11px] sm:text-xs font-semibold uppercase tracking-wider transition-colors duration-150 ${
                       isActive
-                        ? 'border-[#13462E] text-[#13462E]'
-                        : 'border-transparent text-[#5C5F60] hover:text-[#191C1E]'
+                        ? 'bg-[#13462E] text-white lg:bg-transparent lg:border-[#13462E] lg:text-[#13462E]'
+                        : 'bg-[#F4F5F7] text-[#5C5F60] lg:bg-transparent lg:border-transparent hover:text-[#191C1E]'
                     }`}
                   >
                     {tab.label}
@@ -464,7 +527,7 @@ export function HomePage() {
               })}
             </div>
 
-            <div>
+            <div className="hidden lg:block">
               <Link
                 to="/products"
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-white text-[#191C1E] rounded-sm border border-[#E5E7EB] hover:border-[#13462E] hover:text-[#13462E] transition-colors duration-150 text-sm font-semibold"
@@ -475,7 +538,7 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="pt-10">
+          <div className="pt-6 sm:pt-10">
             {isProductsLoading ? (
               <LoadingGrid count={4} />
             ) : displayedProducts.length === 0 ? (
@@ -493,7 +556,7 @@ export function HomePage() {
                 </Link>
               </div>
             ) : (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 items-stretch">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6 items-stretch">
                 {displayedProducts.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
@@ -504,8 +567,8 @@ export function HomePage() {
       </section>
 
       {/* 5. COMPACT INFO STRIP (3-COLUMN TRUST POINTS ABOVE FOOTER) */}
-      <section className="bg-[#F4F5F7] border-t border-[#E5E7EB] py-12">
-        <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
+      <section className="bg-[#F4F5F7] border-t border-[#E5E7EB] py-10 sm:py-12">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="flex items-start gap-4">
               <span className="w-10 h-10 shrink-0 rounded-sm bg-white border border-[#E5E7EB] flex items-center justify-center text-[#13462E]">

@@ -12,6 +12,7 @@ export function Navbar() {
   const promoBannerLabel = config?.promo_banner_label || '';
   const promoBannerText = config?.promo_banner_text || '';
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [dismissedPromoBar, setDismissedPromoBar] = useState(false);
   const [searchInput, setSearchInput] = useState('');
@@ -57,8 +58,8 @@ export function Navbar() {
           </div>
         </div>
       )}
-      <header className="sticky top-0 z-40 bg-white border-b border-[#E5E7EB]">
-      <div className="max-w-[1280px] mx-auto px-6 lg:px-12 h-20 flex items-center justify-between gap-4 lg:gap-8">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5E7EB]">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 h-16 md:h-20 flex items-center justify-between gap-3 lg:gap-8">
         {/* Left: Logo + Compact Navigation Links */}
         <div className="flex items-center gap-8 shrink-0">
           <Link to="/" className="flex items-center gap-3 group">
@@ -108,7 +109,19 @@ export function Navbar() {
         </div>
 
         {/* Right: Clean Utility Links */}
-        <div className="flex items-center gap-3 sm:gap-5 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              setMobileSearchOpen((v) => !v);
+              setMobileOpen(false);
+            }}
+            aria-label="Cari produk"
+            className="md:hidden inline-flex items-center justify-center w-9 h-9 border border-[#E5E7EB] rounded-sm text-[#191C1E] hover:border-[#13462E]"
+          >
+            {mobileSearchOpen ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
+          </button>
+
           {trackingEnabled && (
             <Link
               to="/tracking"
@@ -133,15 +146,49 @@ export function Navbar() {
 
           <button
             type="button"
-            onClick={() => setMobileOpen((v) => !v)}
+            onClick={() => {
+              setMobileOpen((v) => !v);
+              setMobileSearchOpen(false);
+            }}
             aria-label="Buka menu navigasi"
             aria-expanded={mobileOpen}
-            className="lg:hidden inline-flex items-center justify-center w-10 h-10 border border-[#E5E7EB] rounded-sm text-[#191C1E] hover:border-[#13462E]"
+            className="lg:hidden inline-flex items-center justify-center w-9 h-9 border border-[#E5E7EB] rounded-sm text-[#191C1E] hover:border-[#13462E]"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
+
+      {/* Quick Mobile Search Bar */}
+      {mobileSearchOpen && (
+        <div className="md:hidden border-t border-[#E5E7EB] bg-white px-4 py-3">
+          <form
+            role="search"
+            onSubmit={(e) => {
+              handleSearch(e);
+              setMobileSearchOpen(false);
+            }}
+            className="flex items-stretch w-full border border-[#E5E7EB] rounded-sm bg-[#F6F6F6] focus-within:border-[#13462E] overflow-hidden"
+          >
+            <input
+              type="search"
+              autoFocus
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              aria-label="Cari produk"
+              placeholder="Cari peci, koko, paket..."
+              className="flex-1 bg-transparent border-0 px-3 py-2 text-sm text-[#191C1E] placeholder:text-[#5C5F60] focus:outline-none"
+            />
+            <button
+              type="submit"
+              aria-label="Cari"
+              className="px-4 bg-[#13462E] text-white flex items-center justify-center"
+            >
+              <Search className="w-4 h-4" />
+            </button>
+          </form>
+        </div>
+      )}
 
       {/* Mobile Search & Nav Drawer */}
       {mobileOpen && (
