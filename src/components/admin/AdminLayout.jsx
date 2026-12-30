@@ -7,6 +7,7 @@ import {
   ExternalLink,
   FileSpreadsheet,
   FolderTree,
+  Gift,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -41,6 +42,7 @@ const NAV_GROUPS = [
     label: 'Katalog & Stok',
     items: [
       { to: '/admin/products', label: 'Produk & Stok', icon: Package, roles: ['super_admin', 'admin_produk', 'admin_keuangan'] },
+      { to: '/admin/bundles', label: 'Paket & Bundling', icon: Gift, roles: ['super_admin', 'admin_produk', 'admin_keuangan'] },
       { to: '/admin/categories', label: 'Kategori', icon: FolderTree, roles: ['super_admin', 'admin_produk'] },
       { to: '/admin/inventory', label: 'Riwayat Stok', icon: Archive, roles: ['super_admin', 'admin_produk', 'admin_keuangan'] },
     ],

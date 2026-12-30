@@ -24,7 +24,7 @@ export function HomePage() {
   const { data: featured } = useFeaturedProducts();
   const { data: bestSellers, isLoading: loadingBest } = useBestSellers();
   const { data: latestResp, isLoading: loadingLatest } = useProducts({ sort: 'latest', per_page: 8 });
-  const { data: bundlingResp, isLoading: loadingBundling } = useProducts({ category: 'paket-bundling', per_page: 4 });
+  const { data: bundlingResp, isLoading: loadingBundling } = useProducts({ bundle: 1, per_page: 4 });
   const { data: preorderResp, isLoading: loadingPreorder } = useProducts({ availability: 'preorder', per_page: 4 });
 
   const heroSlides = (() => {
@@ -414,10 +414,10 @@ export function HomePage() {
                 </p>
                 <div className="pt-2">
                   <Link
-                    to="/products"
+                    to="/products?bundle=1"
                     className="inline-flex items-center justify-center px-5 py-2.5 bg-[#C9A24D] text-[#191C1E] rounded-sm border border-[#C9A24D] hover:bg-[#FFEFD4] transition-colors duration-150 text-sm font-semibold"
                   >
-                    Pesan Sekarang
+                    Lihat Paket Bundling
                   </Link>
                 </div>
               </div>

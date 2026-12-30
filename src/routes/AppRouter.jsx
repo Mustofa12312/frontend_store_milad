@@ -13,6 +13,9 @@ import { TrackingPage } from '../pages/TrackingPage';
 const AdminLayout = lazy(() =>
   import('../components/admin/AdminLayout').then((m) => ({ default: m.AdminLayout }))
 );
+const AdminBundlesPage = lazy(() =>
+  import('../pages/admin/AdminBundlesPage').then((m) => ({ default: m.AdminBundlesPage }))
+);
 const AdminCategoriesPage = lazy(() =>
   import('../pages/admin/AdminCategoriesPage').then((m) => ({ default: m.AdminCategoriesPage }))
 );
@@ -86,6 +89,7 @@ export function AppRouter() {
             <Route path="payments" element={<AdminPaymentsPage />} />
             <Route path="coupons" element={<AdminCouponsPage />} />
             <Route path="products" element={<AdminProductsPage />} />
+            <Route path="bundles" element={<AdminBundlesPage />} />
             <Route path="categories" element={<AdminCategoriesPage />} />
             <Route path="inventory" element={<AdminInventoryPage />} />
             <Route path="purchase-orders" element={<AdminPurchaseOrdersPage />} />

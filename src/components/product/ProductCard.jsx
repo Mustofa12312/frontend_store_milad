@@ -40,11 +40,15 @@ export function ProductCard({ product }) {
           to={`/products/${product.slug}`}
           className="relative aspect-square bg-[#F6F6F6] rounded-sm border border-[#E5E7EB] overflow-hidden flex items-center justify-center p-3 group-hover:border-[#13462E] transition-colors duration-150 ease-out"
         >
-          {canPreorder && (
+          {canPreorder ? (
             <span className="absolute top-2.5 left-2.5 z-10 px-2.5 py-1 bg-[#FFEFD4] text-[#937121] border border-[#C9A24D]/60 rounded-sm text-[11px] font-semibold uppercase tracking-wider">
               PRE-ORDER
             </span>
-          )}
+          ) : product.is_bundle ? (
+            <span className="absolute top-2.5 left-2.5 z-10 px-2.5 py-1 bg-[#EBF3EA] text-[#13462E] border border-[#13462E]/30 rounded-sm text-[11px] font-semibold uppercase tracking-wider">
+              {product.bundle_label || 'PAKET'}
+            </span>
+          ) : null}
 
           {hasDiscount ? (
             <span className="absolute top-2.5 right-2.5 z-10 px-2.5 py-1 bg-[#C9A24D] text-[#191C1E] rounded-sm text-[11px] font-semibold uppercase tracking-wider">
@@ -86,7 +90,10 @@ export function ProductCard({ product }) {
             {product.name}
           </Link>
           <p className="text-[13px] text-[#5C5F60] line-clamp-1">
-            {product.category?.name || 'Suvenir Resmi'} ·{' '}
+            {product.is_bundle && product.bundle_items_count > 0
+              ? `Isi ${product.bundle_items_count} item`
+              : (product.category?.name || 'Suvenir Resmi')}{' '}
+            ·{' '}
             {canPreorder
               ? `Pre-Order${product.preorder_estimate ? ` · ${product.preorder_estimate}` : ''}`
               : isPreorderFull

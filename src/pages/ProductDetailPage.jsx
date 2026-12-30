@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, FileText, MessageCircle, Minus, Plus, Share2, ShieldCheck, ShoppingBag, Truck, Zap } from 'lucide-react';
+import { ArrowLeft, Check, FileText, Gift, MessageCircle, Minus, Plus, Share2, ShieldCheck, ShoppingBag, Truck, Zap } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -210,6 +210,56 @@ export function ProductDetailPage() {
           <p className="text-sm sm:text-base text-[#5C5F60] leading-relaxed whitespace-pre-line">
             {product.description}
           </p>
+
+          {product.is_bundle && (product.bundle_items || []).length > 0 && (
+            <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-sm p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-2.5">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#13462E]">
+                  <Gift className="w-4 h-4 text-[#C9A24D]" />
+                  <span>Isi {product.bundle_label || 'Paket Bundling'} ({product.bundle_items.length} item)</span>
+                </div>
+                {Number(product.bundle_items_total_value || 0) > Number(displayPrice || 0) && (
+                  <span className="px-2 py-0.5 rounded-sm bg-[#C9A24D] text-[#191C1E] text-[11px] font-semibold tabular-nums">
+                    Hemat {formatRupiah(Number(product.bundle_items_total_value) - Number(displayPrice))}
+                  </span>
+                )}
+              </div>
+              <ul className="space-y-2 text-xs sm:text-sm">
+                {product.bundle_items.map((item) => (
+                  <li key={item.id} className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-2 min-w-0">
+                      <span className="px-1.5 py-0.5 rounded-sm bg-[#EBF3EA] text-[#13462E] font-semibold text-xs tabular-nums shrink-0">
+                        {item.quantity}×
+                      </span>
+                      <div className="min-w-0">
+                        {item.item_product_slug ? (
+                          <Link to={`/products/${item.item_product_slug}`} className="font-semibold text-[#191C1E] hover:text-[#13462E] hover:underline">
+                            {item.item_name}
+                          </Link>
+                        ) : (
+                          <span className="font-semibold text-[#191C1E]">{item.item_name}</span>
+                        )}
+                        {item.notes && (
+                          <div className="text-[11px] text-[#5C5F60]">{item.notes}</div>
+                        )}
+                      </div>
+                    </div>
+                    {item.item_price !== null && item.item_price !== undefined && Number(item.item_price) > 0 && (
+                      <span className="text-xs text-[#5C5F60] tabular-nums shrink-0">
+                        {formatRupiah(Number(item.item_price) * Number(item.quantity || 1))}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              {Number(product.bundle_items_total_value || 0) > Number(displayPrice || 0) && (
+                <div className="border-t border-[#E5E7EB] pt-2 flex items-center justify-between text-xs text-[#5C5F60]">
+                  <span>Total nilai jika beli satuan</span>
+                  <span className="line-through tabular-nums">{formatRupiah(product.bundle_items_total_value)}</span>
+                </div>
+              )}
+            </div>
+          )}
 
           {variants.length > 0 && (
             <div className="space-y-2.5">

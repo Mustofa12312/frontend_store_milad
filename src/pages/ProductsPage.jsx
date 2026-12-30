@@ -18,6 +18,7 @@ export function ProductsPage() {
   const queryParams = {
     search: searchParams.get('search') || undefined,
     category: searchParams.get('category') || undefined,
+    bundle: searchParams.get('bundle') ?? undefined,
     availability: searchParams.get('availability') || (searchParams.get('preorder') === '1' ? 'preorder' : undefined),
     min_price: searchParams.get('min_price') || undefined,
     max_price: searchParams.get('max_price') || undefined,
@@ -149,6 +150,30 @@ export function ProductsPage() {
               </div>
 
               <div>
+                <label className="block text-xs font-semibold text-[#191C1E] mb-2">Tipe Produk</label>
+                <div className="space-y-1">
+                  {[
+                    { value: '', label: 'Semua Tipe' },
+                    { value: '1', label: 'Paket & Bundling' },
+                    { value: '0', label: 'Produk Satuan' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.value || 'all-type'}
+                      type="button"
+                      onClick={() => updateParam({ bundle: opt.value })}
+                      className={`w-full text-left px-3 py-2 rounded-sm text-xs font-semibold transition-colors ${
+                        (queryParams.bundle ?? '') === opt.value
+                          ? 'bg-[#13462E] text-white'
+                          : 'bg-white border border-[#E5E7EB] text-[#191C1E] hover:border-[#13462E]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
                 <label className="block text-xs font-semibold text-[#191C1E] mb-2">Ketersediaan</label>
                 <div className="space-y-1">
                   {[
@@ -217,6 +242,16 @@ export function ProductsPage() {
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-[#EBF3EA] text-[#13462E] text-[11px] font-semibold"
                   >
                     <span>Kategori: {queryParams.category}</span>
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+                {queryParams.bundle !== undefined && queryParams.bundle !== '' && (
+                  <button
+                    type="button"
+                    onClick={() => updateParam({ bundle: '' })}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-[#EBF3EA] text-[#13462E] text-[11px] font-semibold"
+                  >
+                    <span>{queryParams.bundle === '1' ? 'Paket & Bundling' : 'Produk Satuan'}</span>
                     <X className="w-3 h-3" />
                   </button>
                 )}

@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Image as ImageIcon, Layers, PackagePlus, Pencil, Plus, Star, Trash2, Upload, X } from 'lucide-react';
+import { Gift, Image as ImageIcon, Layers, PackagePlus, Pencil, Plus, Star, Trash2, Upload, X } from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { adminApi } from '../../services/adminApi';
@@ -230,13 +231,21 @@ export function AdminProductsPage() {
           <p className="text-sm text-[#5C5F60]">Kelola katalog suvenir, harga, stok fisik, dan stok tereservasi.</p>
         </div>
         {hasRole(['super_admin', 'admin_produk']) && (
-          <button
-            type="button"
-            onClick={openCreate}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-[#C9A24D] text-[#191C1E] text-xs font-semibold hover:bg-[#FFEFD4]"
-          >
-            <Plus className="w-4 h-4" /> Tambah Produk
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to="/admin/bundles"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm border border-[#13462E] text-[#13462E] text-xs font-semibold hover:bg-[#EBF3EA]"
+            >
+              <Gift className="w-4 h-4" /> Kelola Paket
+            </Link>
+            <button
+              type="button"
+              onClick={openCreate}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-[#C9A24D] text-[#191C1E] text-xs font-semibold hover:bg-[#FFEFD4]"
+            >
+              <Plus className="w-4 h-4" /> Tambah Produk
+            </button>
+          </div>
         )}
       </div>
 
@@ -279,9 +288,17 @@ export function AdminProductsPage() {
                       )}
                     </div>
                     <div>
-                      <div className="font-semibold">{p.name}</div>
+                      <div className="font-semibold flex flex-wrap items-center gap-1.5">
+                        <span>{p.name}</span>
+                        {p.is_bundle && (
+                          <span className="px-1.5 py-0.5 rounded-sm bg-[#EBF3EA] text-[#13462E] text-[10px] font-semibold uppercase">
+                            {p.bundle_label || 'PAKET'}
+                          </span>
+                        )}
+                      </div>
                       <div className="text-[11px] text-[#5C5F60]">
                         {(p.images || []).length} foto · {(p.variants || []).length} varian
+                        {p.is_bundle ? ` · ${(p.bundle_items || []).length} isi paket` : ''}
                       </div>
                     </div>
                   </div>
