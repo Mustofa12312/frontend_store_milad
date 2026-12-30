@@ -12,7 +12,7 @@ export function AdminLoginPage() {
   const navigate = useNavigate();
   const { token, user, setAuth } = useAdminAuthStore();
 
-  const [email, setEmail] = useState(import.meta.env.DEV ? 'superadmin@panyeppen.com' : '');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -84,16 +84,6 @@ export function AdminLoginPage() {
             <span>{loading ? 'Memproses...' : 'Masuk ke Dashboard'}</span>
           </button>
         </form>
-
-        {import.meta.env.DEV && (
-          <div className="bg-[#F4F5F7] border border-[#E5E7EB] rounded-sm p-3.5 text-[11px] text-[#5C5F60] space-y-1">
-            <div className="font-semibold text-[#13462E]">Akun Demo Seeder (Password: Password123!):</div>
-            <div>Super Admin: <code className="text-[#191C1E]">superadmin@panyeppen.com</code></div>
-            <div>Admin Produk: <code className="text-[#191C1E]">produk@panyeppen.com</code></div>
-            <div>Admin Pesanan: <code className="text-[#191C1E]">pesanan@panyeppen.com</code></div>
-            <div>Admin Keuangan: <code className="text-[#191C1E]">keuangan@panyeppen.com</code></div>
-          </div>
-        )}
 
         <div className="text-center">
           <Link to="/" className="text-xs font-semibold text-[#13462E] hover:underline">

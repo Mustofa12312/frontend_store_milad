@@ -30,32 +30,7 @@ export function HomePage() {
   const heroSlides = (() => {
     const items = (featured || []).slice(0, 4);
     if (items.length === 0) {
-      return [
-        {
-          num: '01',
-          img: '/storage/produk/peci-2-abad-rawat-cipta.jpeg',
-          alt: 'Peci Songkok Beludru 2 Abad Rawat Cipta',
-          slug: 'peci-songkok-beludru-emblem-2-abad',
-          price: 125000,
-          badge: 'Edisi Resmi',
-        },
-        {
-          num: '02',
-          img: '/storage/produk/kaos-rawat-cipta-navy-detail.jpeg',
-          alt: 'Kaos Heritage Rawat Cipta — Navy',
-          slug: 'kaos-heritage-rawat-cipta-navy',
-          price: 149000,
-          badge: 'Best Seller',
-        },
-        {
-          num: '03',
-          img: '/storage/produk/kaos-rawat-cipta-putih.jpeg',
-          alt: 'Kaos Heritage Rawat Cipta — Putih Masjid',
-          slug: 'kaos-heritage-rawat-cipta-putih',
-          price: 135000,
-          badge: 'Koleksi 2 Abad',
-        },
-      ];
+      return [];
     }
     return items.map((item, idx) => ({
       num: String(idx + 1).padStart(2, '0'),
@@ -75,8 +50,8 @@ export function HomePage() {
     return () => clearInterval(timer);
   }, [heroPaused, heroSlides.length]);
 
-  const safeHeroIndex = heroIndex % heroSlides.length;
-  const activeSlide = heroSlides[safeHeroIndex] || heroSlides[0];
+  const safeHeroIndex = heroSlides.length > 0 ? heroIndex % heroSlides.length : 0;
+  const activeSlide = heroSlides[safeHeroIndex] || null;
 
   const displayedProducts = (() => {
     if (activeTab === 'terlaris') {
@@ -170,99 +145,128 @@ export function HomePage() {
                 />
 
                 <div className="relative z-10 w-full bg-white rounded-sm border border-[#E5E7EB] p-3 transition-all duration-250">
-                  <div className="relative aspect-square bg-[#F6F6F6] rounded-sm overflow-hidden flex items-center justify-center p-3">
-                    <span className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-sm bg-[#13462E] text-white text-[11px] font-semibold uppercase tracking-wider">
-                      {activeSlide.badge}
-                    </span>
-                    <span className="absolute top-3 right-3 z-10 px-2 py-0.5 rounded-sm bg-white/90 border border-[#E5E7EB] text-[11px] font-mono font-semibold text-[#5C5F60] tabular-nums">
-                      {activeSlide.num} / {String(heroSlides.length).padStart(2, '0')}
-                    </span>
+                  {activeSlide ? (
+                    <>
+                      <div className="relative aspect-square bg-[#F6F6F6] rounded-sm overflow-hidden flex items-center justify-center p-3">
+                        <span className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-sm bg-[#13462E] text-white text-[11px] font-semibold uppercase tracking-wider">
+                          {activeSlide.badge}
+                        </span>
+                        <span className="absolute top-3 right-3 z-10 px-2 py-0.5 rounded-sm bg-white/90 border border-[#E5E7EB] text-[11px] font-mono font-semibold text-[#5C5F60] tabular-nums">
+                          {activeSlide.num} / {String(heroSlides.length).padStart(2, '0')}
+                        </span>
 
-                    <Link
-                      to={activeSlide.slug ? `/products/${activeSlide.slug}` : '/products'}
-                      className="w-full h-full flex items-center justify-center group"
-                    >
-                      <img
-                        src={activeSlide.img}
-                        alt={activeSlide.alt}
-                        className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-250 ease-out"
-                      />
-                    </Link>
-
-                    {heroSlides.length > 1 && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => setHeroIndex((prev) => (prev - 1 + heroSlides.length) % heroSlides.length)}
-                          aria-label="Sorotan sebelumnya"
-                          className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-sm bg-white/90 border border-[#E5E7EB] text-[#191C1E] hover:border-[#13462E] hover:text-[#13462E] flex items-center justify-center transition-colors"
+                        <Link
+                          to={activeSlide.slug ? `/products/${activeSlide.slug}` : '/products'}
+                          className="w-full h-full flex items-center justify-center group"
                         >
-                          <ChevronLeft className="w-4 h-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setHeroIndex((prev) => (prev + 1) % heroSlides.length)}
-                          aria-label="Sorotan berikutnya"
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-sm bg-white/90 border border-[#E5E7EB] text-[#191C1E] hover:border-[#13462E] hover:text-[#13462E] flex items-center justify-center transition-colors"
-                        >
-                          <ChevronRight className="w-4 h-4" />
-                        </button>
-                      </>
-                    )}
-                  </div>
+                          <img
+                            src={activeSlide.img}
+                            alt={activeSlide.alt}
+                            className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-250 ease-out"
+                          />
+                        </Link>
 
-                  {/* Clean Caption Bar inside Frame */}
-                  <Link
-                    to={activeSlide.slug ? `/products/${activeSlide.slug}` : '/products'}
-                    className="mt-2.5 px-2 py-1.5 flex items-center justify-between gap-3 group hover:bg-[#F6F6F6] rounded-sm transition-colors"
-                  >
-                    <div className="min-w-0">
-                      <div className="text-sm font-semibold text-[#191C1E] group-hover:text-[#13462E] truncate">
-                        {activeSlide.alt}
+                        {heroSlides.length > 1 && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setHeroIndex((prev) => (prev - 1 + heroSlides.length) % heroSlides.length)}
+                              aria-label="Sorotan sebelumnya"
+                              className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-sm bg-white/90 border border-[#E5E7EB] text-[#191C1E] hover:border-[#13462E] hover:text-[#13462E] flex items-center justify-center transition-colors"
+                            >
+                              <ChevronLeft className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setHeroIndex((prev) => (prev + 1) % heroSlides.length)}
+                              aria-label="Sorotan berikutnya"
+                              className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-sm bg-white/90 border border-[#E5E7EB] text-[#191C1E] hover:border-[#13462E] hover:text-[#13462E] flex items-center justify-center transition-colors"
+                            >
+                              <ChevronRight className="w-4 h-4" />
+                            </button>
+                          </>
+                        )}
                       </div>
-                      {activeSlide.price ? (
-                        <div className="text-xs font-semibold text-[#13462E] tabular-nums">
-                          {formatRupiah(activeSlide.price)}
+
+                      {/* Clean Caption Bar inside Frame */}
+                      <Link
+                        to={activeSlide.slug ? `/products/${activeSlide.slug}` : '/products'}
+                        className="mt-2.5 px-2 py-1.5 flex items-center justify-between gap-3 group hover:bg-[#F6F6F6] rounded-sm transition-colors"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-sm font-semibold text-[#191C1E] group-hover:text-[#13462E] truncate">
+                            {activeSlide.alt}
+                          </div>
+                          {activeSlide.price ? (
+                            <div className="text-xs font-semibold text-[#13462E] tabular-nums">
+                              {formatRupiah(activeSlide.price)}
+                            </div>
+                          ) : null}
                         </div>
-                      ) : null}
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#13462E] shrink-0">
+                          Detail <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                        </span>
+                      </Link>
+                    </>
+                  ) : (
+                    <div className="aspect-square bg-[#F6F6F6] rounded-sm flex flex-col items-center justify-center text-center p-8 gap-3">
+                      <span className="w-12 h-12 rounded-sm bg-[#13462E] text-white font-heritage text-2xl font-semibold flex items-center justify-center">
+                        P
+                      </span>
+                      <div className="space-y-1">
+                        <p className="font-heritage text-lg font-semibold text-[#13462E]">
+                          Panyeppen Heritage Store
+                        </p>
+                        <p className="text-xs text-[#5C5F60] max-w-xs">
+                          Produk unggulan akan tampil di sini setelah ditambahkan melalui panel admin.
+                        </p>
+                      </div>
+                      <Link
+                        to="/products"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#13462E] hover:underline pt-1"
+                      >
+                        <span>Buka Katalog</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
                     </div>
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#13462E] shrink-0">
-                      Detail <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                    </span>
-                  </Link>
+                  )}
                 </div>
               </div>
             </div>
           </div>
 
           {/* Subtle Ghosted Numeral in Bottom-Left */}
-          <div className="hidden lg:block absolute bottom-2 left-12 pointer-events-none" aria-hidden="true">
-            <span className="font-heritage text-[96px] leading-none font-semibold hero-numeral-outline tabular-nums">
-              {activeSlide.num}
-            </span>
-          </div>
+          {activeSlide && (
+            <div className="hidden lg:block absolute bottom-2 left-12 pointer-events-none" aria-hidden="true">
+              <span className="font-heritage text-[96px] leading-none font-semibold hero-numeral-outline tabular-nums">
+                {activeSlide.num}
+              </span>
+            </div>
+          )}
 
           {/* Minimal Slider Dots at Bottom Center */}
-          <div className="flex items-center justify-center gap-2.5 pt-8 lg:pt-6 relative z-10" role="tablist" aria-label="Sorotan Koleksi">
-            {heroSlides.map((slide, idx) => {
-              const active = idx === safeHeroIndex;
-              return (
-                <button
-                  key={slide.num}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  aria-label={`Sorotan ${idx + 1}`}
-                  onClick={() => setHeroIndex(idx)}
-                  className={
-                    active
-                      ? 'w-7 h-1.5 rounded-full bg-[#13462E] transition-all duration-150'
-                      : 'w-2 h-1.5 rounded-full bg-[#757779]/40 hover:bg-[#13462E] transition-all duration-150'
-                  }
-                />
-              );
-            })}
-          </div>
+          {heroSlides.length > 1 && (
+            <div className="flex items-center justify-center gap-2.5 pt-8 lg:pt-6 relative z-10" role="tablist" aria-label="Sorotan Koleksi">
+              {heroSlides.map((slide, idx) => {
+                const active = idx === safeHeroIndex;
+                return (
+                  <button
+                    key={slide.num}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    aria-label={`Sorotan ${idx + 1}`}
+                    onClick={() => setHeroIndex(idx)}
+                    className={
+                      active
+                        ? 'w-7 h-1.5 rounded-full bg-[#13462E] transition-all duration-150'
+                        : 'w-2 h-1.5 rounded-full bg-[#757779]/40 hover:bg-[#13462E] transition-all duration-150'
+                    }
+                  />
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
@@ -380,7 +384,7 @@ export function HomePage() {
                 </p>
                 <div className="pt-2">
                   <Link
-                    to="/products?category=busana-peci"
+                    to="/products"
                     className="inline-flex items-center justify-center px-5 py-2.5 bg-[#C9A24D] text-[#191C1E] rounded-sm border border-[#C9A24D] hover:bg-[#FFEFD4] transition-colors duration-150 text-sm font-semibold"
                   >
                     Lihat Koleksi
@@ -410,7 +414,7 @@ export function HomePage() {
                 </p>
                 <div className="pt-2">
                   <Link
-                    to="/products?category=paket-bundling"
+                    to="/products"
                     className="inline-flex items-center justify-center px-5 py-2.5 bg-[#C9A24D] text-[#191C1E] rounded-sm border border-[#C9A24D] hover:bg-[#FFEFD4] transition-colors duration-150 text-sm font-semibold"
                   >
                     Pesan Sekarang

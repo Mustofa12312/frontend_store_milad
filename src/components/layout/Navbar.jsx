@@ -8,10 +8,9 @@ import { CartDrawer } from '../cart/CartDrawer';
 export function Navbar() {
   const { data: config } = useStoreConfig();
   const trackingEnabled = config?.order_tracking_enabled !== false;
-  const promoBannerEnabled = config?.promo_banner_enabled !== false;
-  const promoBannerLabel = config?.promo_banner_label || 'MILAD 2 ABAD (1826–2026)';
-  const promoBannerText =
-    config?.promo_banner_text || 'Gunakan kode MILAD2ABAD saat checkout untuk diskon 10%';
+  const promoBannerEnabled = Boolean(config?.promo_banner_enabled);
+  const promoBannerLabel = config?.promo_banner_label || '';
+  const promoBannerText = config?.promo_banner_text || '';
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [dismissedPromoBar, setDismissedPromoBar] = useState(false);
