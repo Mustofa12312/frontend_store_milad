@@ -23,6 +23,9 @@ export function PaymentInstructions({ order, phone, onProofUploaded }) {
   const dynamicQris = (config?.qris_enabled && order?.qris) || null;
   const staticQrisUrl = config?.qris_enabled ? config.qris_image_url : null;
   const showQris = Boolean(dynamicQris || staticQrisUrl);
+  const bankAccounts = config?.bank_accounts || [];
+  const hasBankAccounts = bankAccounts.length > 0;
+  const preferQrisFirst = order?.payment?.payment_method === 'qris';
 
   const copyText = async (text) => {
     await navigator.clipboard.writeText(text);
@@ -116,38 +119,40 @@ export function PaymentInstructions({ order, phone, onProofUploaded }) {
                 </div>
               </div>
 
-              <div className={`grid grid-cols-1 gap-4 ${showQris ? 'md:grid-cols-2' : ''}`}>
-                <div className="rounded-sm bg-[#F4F5F7] p-4 border border-[#E5E7EB] space-y-3">
-                  <div className="flex items-center gap-2 text-sm font-semibold text-[#13462E]">
-                    <Building2 className="w-4 h-4 text-[#C9A24D]" />
-                    <span>Transfer Bank Resmi Panitia</span>
-                  </div>
-                  <div className="space-y-2.5">
-                    {(config?.bank_accounts || []).map((bank, idx) => (
-                      <div key={idx} className="bg-white rounded-sm p-3 border border-[#E5E7EB] flex items-center justify-between gap-2">
-                        <div>
-                          <div className="text-xs font-semibold text-[#13462E]">{bank.bank_name}</div>
-                          <div className="font-mono text-sm font-semibold text-[#191C1E] tabular-nums">{bank.account_number}</div>
-                          <div className="text-[11px] text-[#5C5F60]">a.n. {bank.account_holder}</div>
+              <div className={`grid grid-cols-1 gap-4 ${showQris && hasBankAccounts ? 'md:grid-cols-2' : ''}`}>
+                {hasBankAccounts && (
+                  <div className={`rounded-sm bg-[#F4F5F7] p-4 border border-[#E5E7EB] space-y-3 ${preferQrisFirst && showQris ? 'md:order-2' : ''}`}>
+                    <div className="flex items-center gap-2 text-sm font-semibold text-[#13462E]">
+                      <Building2 className="w-4 h-4 text-[#C9A24D]" />
+                      <span>Transfer Bank Resmi Panitia</span>
+                    </div>
+                    <div className="space-y-2.5">
+                      {bankAccounts.map((bank, idx) => (
+                        <div key={idx} className="bg-white rounded-sm p-3 border border-[#E5E7EB] flex items-center justify-between gap-2">
+                          <div>
+                            <div className="text-xs font-semibold text-[#13462E]">{bank.bank_name}</div>
+                            <div className="font-mono text-sm font-semibold text-[#191C1E] tabular-nums">{bank.account_number}</div>
+                            <div className="text-[11px] text-[#5C5F60]">a.n. {bank.account_holder}</div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => copyText(bank.account_number)}
+                            className="p-2 rounded-sm bg-[#F4F5F7] hover:bg-[#EBF3EA] text-[#13462E] border border-[#E5E7EB]"
+                            title="Salin nomor rekening"
+                          >
+                            {copiedAcc === bank.account_number ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                          </button>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => copyText(bank.account_number)}
-                          className="p-2 rounded-sm bg-[#F4F5F7] hover:bg-[#EBF3EA] text-[#13462E] border border-[#E5E7EB]"
-                          title="Salin nomor rekening"
-                        >
-                          {copiedAcc === bank.account_number ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                        </button>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
 
                 {showQris && (
-                  <div className="rounded-sm bg-[#F4F5F7] p-4 border border-[#E5E7EB] flex flex-col items-center justify-center text-center">
+                  <div className={`rounded-sm bg-[#F4F5F7] p-4 border border-[#E5E7EB] flex flex-col items-center justify-center text-center ${preferQrisFirst && hasBankAccounts ? 'md:order-1' : ''}`}>
                     <div className="flex items-center gap-2 text-sm font-semibold text-[#13462E] mb-2">
                       <QrCode className="w-4 h-4 text-[#C9A24D]" />
-                      <span>QRIS</span>
+                      <span>{dynamicQris ? 'QRIS Dinamis (Nominal Otomatis)' : 'QRIS'}</span>
                     </div>
                     <img
                       src={dynamicQris?.image || staticQrisUrl}

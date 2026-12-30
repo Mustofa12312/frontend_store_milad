@@ -295,7 +295,9 @@ export function CheckoutPage() {
                 <input type="radio" value="bank_transfer" {...register('payment_method')} className="mt-1 accent-[#13462E]" />
                 <div>
                   <div className="font-semibold text-sm text-[#13462E]">Transfer Bank Manual</div>
-                  <div className="text-xs text-[#5C5F60]">BSI / Bank Mandiri Panitia</div>
+                  <div className="text-xs text-[#5C5F60]">
+                    {(config?.bank_accounts || []).map((b) => b.bank_name).filter(Boolean).join(' / ') || 'Transfer rekening panitia'}
+                  </div>
                 </div>
               </label>
               {qrisEnabled && (
