@@ -16,16 +16,16 @@ function buildDefaultForm() {
     minimum_purchase: 100000,
     maximum_discount: 50000,
     usage_limit: 100,
-    starts_at: new Date().toISOString().slice(0, 16),
-    expires_at: new Date(Date.now() + 30 * 86400 * 1000).toISOString().slice(0, 16),
+    starts_at: toInputDateTime(new Date()),
+    expires_at: toInputDateTime(new Date(Date.now() + 30 * 86400 * 1000)),
     is_active: true,
   };
 }
 
-function toInputDateTime(isoString) {
-  if (!isoString) return new Date().toISOString().slice(0, 16);
-  const d = new Date(isoString);
-  if (Number.isNaN(d.getTime())) return new Date().toISOString().slice(0, 16);
+// datetime-local inputs hold local time; the API stores UTC, so convert in both directions.
+function toInputDateTime(value) {
+  const parsed = value ? new Date(value) : new Date();
+  const d = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 }
 
@@ -70,6 +70,8 @@ export function AdminCouponsPage() {
     try {
       const payload = {
         ...form,
+        starts_at: new Date(form.starts_at).toISOString(),
+        expires_at: new Date(form.expires_at).toISOString(),
         discount_value: Number(form.discount_value),
         minimum_purchase: Number(form.minimum_purchase || 0),
         maximum_discount: form.maximum_discount !== '' ? Number(form.maximum_discount) : null,

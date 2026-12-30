@@ -265,7 +265,7 @@ export function TrackingPage() {
                   <div className="text-xs text-[#5C5F60] mt-1">
                     Tanggal: {formatDateTimeWIB(order.created_at)} · Pembeli: {order.customer_name}
                   </div>
-                  {order.order_status === 'PENDING_PAYMENT' && order.payment_status === 'UNPAID' && order.expires_at && (
+                  {order.order_status === 'PENDING_PAYMENT' && ['UNPAID', 'REJECTED'].includes(order.payment_status) && order.expires_at && (
                     <div className="mt-2 inline-block text-xs text-[#937121] bg-[#FFEFD4] border border-[#C9A24D]/40 px-2.5 py-1 rounded-sm">
                       Selesaikan pembayaran sebelum: <strong>{formatDateTimeWIB(order.expires_at)}</strong>
                     </div>
