@@ -47,7 +47,7 @@ export function AdminBundlesPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [stockTarget, setStockTarget] = useState(null);
-  const [stockForm, setStockForm] = useState({ type: 'in', quantity: 10, note: '' });
+  const [stockForm, setStockForm] = useState({ product_variant_id: '', type: 'in', quantity: 10, note: '' });
   const [mediaTargetId, setMediaTargetId] = useState(null);
   const [uploadingImg, setUploadingImg] = useState(false);
   const [selectedCatalogProductId, setSelectedCatalogProductId] = useState('');
@@ -299,6 +299,7 @@ export function AdminBundlesPage() {
     e.preventDefault();
     try {
       await adminApi.adjustStock(stockTarget.id, {
+        product_variant_id: stockForm.product_variant_id ? Number(stockForm.product_variant_id) : null,
         type: stockForm.type,
         quantity: Number(stockForm.quantity),
         note: stockForm.note,
@@ -307,6 +308,7 @@ export function AdminBundlesPage() {
       setStockTarget(null);
       qc.invalidateQueries({ queryKey: ['admin-bundles'] });
       qc.invalidateQueries({ queryKey: ['admin-products'] });
+      qc.invalidateQueries({ queryKey: ['admin-dashboard'] });
     } catch (err) {
       toast.error(extractApiError(err));
     }
@@ -552,7 +554,12 @@ export function AdminBundlesPage() {
                           type="button"
                           onClick={() => {
                             setStockTarget(p);
-                            setStockForm({ type: 'in', quantity: 10, note: '' });
+                            setStockForm({
+                              product_variant_id: p.variants?.[0]?.id ? String(p.variants[0].id) : '',
+                              type: 'in',
+                              quantity: 10,
+                              note: '',
+                            });
                           }}
                           className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-sm border border-[#E5E7EB] text-xs font-semibold hover:border-[#13462E]"
                         >
@@ -958,6 +965,23 @@ export function AdminBundlesPage() {
               <button type="button" onClick={() => setStockTarget(null)}><X className="w-5 h-5" /></button>
             </div>
             <div className="space-y-3 text-sm">
+              {(stockTarget.variants || []).length > 0 && (
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Pilih Varian *</label>
+                  <select
+                    required
+                    value={stockForm.product_variant_id}
+                    onChange={(e) => setStockForm({ ...stockForm, product_variant_id: e.target.value })}
+                    className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2 bg-white"
+                  >
+                    {stockTarget.variants.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.variant_name}: {v.variant_value} (stok: {v.stock})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <div>
                 <label className="block text-xs font-semibold mb-1">Tipe Mutasi</label>
                 <select value={stockForm.type} onChange={(e) => setStockForm({ ...stockForm, type: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2 bg-white">

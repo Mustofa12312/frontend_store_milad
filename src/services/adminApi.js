@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { toast } from 'sonner';
 import { useAdminAuthStore } from '../stores/useAdminAuthStore';
 
 const baseURL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
@@ -28,17 +29,46 @@ adminClient.interceptors.response.use(
 );
 
 export async function openProtectedBlob(url, filename = null) {
-  const res = await adminClient.get(url, { responseType: 'blob' });
-  const blobUrl = URL.createObjectURL(res.data);
-  if (filename) {
-    const a = document.createElement('a');
-    a.href = blobUrl;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  } else {
-    window.open(blobUrl, '_blank', 'noopener,noreferrer');
+  const previewWin = !filename ? window.open('', '_blank') : null;
+  try {
+    const res = await adminClient.get(url, { responseType: 'blob' });
+    const blobUrl = URL.createObjectURL(res.data);
+    if (filename) {
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } else if (previewWin && !previewWin.closed) {
+      previewWin.location.href = blobUrl;
+    } else {
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+  } catch (err) {
+    if (previewWin && !previewWin.closed) {
+      previewWin.close();
+    }
+    let message = 'Gagal membuka dokumen atau file tidak ditemukan.';
+    const data = err?.response?.data;
+    if (data instanceof Blob) {
+      try {
+        const text = await data.text();
+        const parsed = JSON.parse(text);
+        if (parsed?.message) message = parsed.message;
+      } catch {
+        // ignore non-json error blob
+      }
+    } else if (data?.message) {
+      message = data.message;
+    }
+    toast.error(message);
   }
 }
 

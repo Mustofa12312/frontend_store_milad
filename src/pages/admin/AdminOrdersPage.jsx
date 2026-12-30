@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Eye, FileDown, Tag, X } from 'lucide-react';
+import { Eye, FileDown, MessageCircle, Tag, X } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { OrderStatusBadge, PaymentStatusBadge } from '../../components/common/StatusBadge';
@@ -7,7 +7,7 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { adminApi, openProtectedBlob } from '../../services/adminApi';
 import { extractApiError } from '../../services/api';
 import { useAdminAuthStore } from '../../stores/useAdminAuthStore';
-import { formatDateTimeWIB, formatRupiah, ORDER_STATUS_META } from '../../utils/formatters';
+import { formatDateTimeWIB, formatRupiah, normalizeWhatsApp, ORDER_STATUS_META } from '../../utils/formatters';
 
 export function AdminOrdersPage() {
   useDocumentTitle('Manajemen Pesanan');
@@ -182,9 +182,26 @@ export function AdminOrdersPage() {
               <button type="button" onClick={() => setSelectedOrderId(null)}><X className="w-5 h-5" /></button>
             </div>
 
-            <div className="bg-[#F4F5F7] border border-[#E5E7EB] rounded-sm p-4 text-xs space-y-1">
-              <div><strong>Pengambilan:</strong> {orderDetail.fulfillment_method === 'pickup' ? 'Ambil di Lokasi' : 'Pengiriman Ekspedisi'}</div>
+            <div className="bg-[#F4F5F7] border border-[#E5E7EB] rounded-sm p-4 text-xs space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div><strong>Pengambilan:</strong> {orderDetail.fulfillment_method === 'pickup' ? 'Ambil di Lokasi' : 'Pengiriman Ekspedisi'}</div>
+                {orderDetail.customer_phone && (
+                  <a
+                    href={`https://wa.me/${normalizeWhatsApp(orderDetail.customer_phone)}?text=${encodeURIComponent(
+                      `Assalamu'alaikum ${orderDetail.customer_name}, kami dari Panitia Panyeppen Heritage Store terkait pesanan ${orderDetail.order_number}.`
+                    )}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-[#13462E] text-white font-semibold hover:bg-[#191C1E]"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" /> Chat WA Pembeli
+                  </a>
+                )}
+              </div>
               {orderDetail.shipping_address && <div><strong>Alamat:</strong> {orderDetail.shipping_address}</div>}
+              {orderDetail.shipping_courier && (
+                <div><strong>Pengiriman:</strong> {orderDetail.shipping_courier} · Resi: <span className="font-mono">{orderDetail.tracking_number || '-'}</span></div>
+              )}
               {orderDetail.notes && <div><strong>Catatan Pembeli:</strong> {orderDetail.notes}</div>}
             </div>
 
@@ -199,24 +216,70 @@ export function AdminOrdersPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E5E7EB]">
-                  {(orderDetail.items || []).map((item) => (
-                    <tr key={item.id}>
-                      <td className="p-2.5 font-semibold">
-                        <span>{item.product_name}</span>
-                        {item.is_preorder && (
-                          <span className="ml-2 px-1.5 py-0.5 rounded-sm bg-[#FFEFD4] text-[#937121] border border-[#C9A24D]/60 text-[10px] font-semibold uppercase">
-                            PO
-                          </span>
-                        )}
-                      </td>
-                      <td className="p-2.5 text-right tabular-nums">{formatRupiah(item.price)}</td>
-                      <td className="p-2.5 text-right tabular-nums">{item.quantity}</td>
-                      <td className="p-2.5 text-right tabular-nums font-semibold">{formatRupiah(item.subtotal)}</td>
-                    </tr>
-                  ))}
+                  {(orderDetail.items || []).map((item) => {
+                    const variantText = item.variant_snapshot
+                      ? Object.entries(item.variant_snapshot)
+                          .map(([k, v]) => `${k}: ${v}`)
+                          .join(', ')
+                      : '';
+                    return (
+                      <tr key={item.id}>
+                        <td className="p-2.5">
+                          <div className="font-semibold">
+                            <span>{item.product_name}</span>
+                            {item.is_preorder && (
+                              <span className="ml-2 px-1.5 py-0.5 rounded-sm bg-[#FFEFD4] text-[#937121] border border-[#C9A24D]/60 text-[10px] font-semibold uppercase">
+                                PO
+                              </span>
+                            )}
+                          </div>
+                          {variantText && <div className="text-[11px] text-[#5C5F60]">{variantText}</div>}
+                        </td>
+                        <td className="p-2.5 text-right tabular-nums">{formatRupiah(item.price)}</td>
+                        <td className="p-2.5 text-right tabular-nums">{item.quantity}</td>
+                        <td className="p-2.5 text-right tabular-nums font-semibold">{formatRupiah(item.subtotal)}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
+
+            <div className="bg-[#F4F5F7] border border-[#E5E7EB] rounded-sm p-4 text-xs space-y-1.5">
+              <div className="flex justify-between">
+                <span className="text-[#5C5F60]">Subtotal</span>
+                <span className="tabular-nums">{formatRupiah(orderDetail.subtotal)}</span>
+              </div>
+              {Number(orderDetail.discount_total) > 0 && (
+                <div className="flex justify-between text-[#1E5037]">
+                  <span>Diskon{orderDetail.coupon_code ? ` (${orderDetail.coupon_code})` : ''}</span>
+                  <span className="tabular-nums">- {formatRupiah(orderDetail.discount_total)}</span>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <span className="text-[#5C5F60]">Ongkos Kirim</span>
+                <span className="tabular-nums">{Number(orderDetail.shipping_cost) > 0 ? formatRupiah(orderDetail.shipping_cost) : 'Gratis'}</span>
+              </div>
+              <div className="flex justify-between text-sm font-semibold text-[#13462E] pt-1.5 border-t border-[#E5E7EB]">
+                <span>Total Tagihan</span>
+                <span className="tabular-nums">{formatRupiah(orderDetail.grand_total)}</span>
+              </div>
+            </div>
+
+            {(orderDetail.status_histories || []).length > 0 && (
+              <div className="space-y-2">
+                <h3 className="font-semibold text-xs uppercase tracking-wider text-[#5C5F60]">Riwayat Status</h3>
+                <div className="space-y-2 border-l-2 border-[#C9A24D]/60 pl-3 ml-1">
+                  {orderDetail.status_histories.map((hist) => (
+                    <div key={hist.id} className="text-xs">
+                      <span className="font-semibold text-[#13462E]">{hist.status}</span>
+                      <span className="text-[#5C5F60]"> · {formatDateTimeWIB(hist.created_at)}</span>
+                      {hist.description && <div className="text-[#5C5F60]">{hist.description}</div>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {hasRole(['super_admin', 'admin_pesanan']) && (
               <form onSubmit={handleUpdateStatus} className="border border-[#E5E7EB] rounded-sm p-4 space-y-3 bg-[#F4F5F7]">

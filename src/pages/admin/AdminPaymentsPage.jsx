@@ -12,12 +12,19 @@ export function AdminPaymentsPage() {
   useDocumentTitle('Verifikasi Pembayaran');
   const qc = useQueryClient();
   const [statusFilter, setStatusFilter] = useState('');
+  const [search, setSearch] = useState('');
+  const [verifyingId, setVerifyingId] = useState(null);
   const [rejectTarget, setRejectTarget] = useState(null);
   const [rejectReason, setRejectReason] = useState('');
 
   const { data: paymentsResp, isLoading } = useQuery({
-    queryKey: ['admin-payments', statusFilter],
-    queryFn: () => adminApi.getPayments({ status: statusFilter || undefined, per_page: 30 }),
+    queryKey: ['admin-payments', statusFilter, search],
+    queryFn: () =>
+      adminApi.getPayments({
+        status: statusFilter || undefined,
+        search: search || undefined,
+        per_page: 30,
+      }),
   });
 
   const refresh = () => {
@@ -27,12 +34,15 @@ export function AdminPaymentsPage() {
   };
 
   const handleVerify = async (payment) => {
+    setVerifyingId(payment.id);
     try {
       await adminApi.verifyPayment(payment.id, { notes: 'Diverifikasi melalui Admin Panel' });
       toast.success(`Pembayaran pesanan ${payment.order?.order_number} disetujui.`);
       refresh();
     } catch (err) {
       toast.error(extractApiError(err));
+    } finally {
+      setVerifyingId(null);
     }
   };
 
@@ -56,7 +66,14 @@ export function AdminPaymentsPage() {
         <p className="text-sm text-[#5C5F60]">Periksa bukti transfer / QRIS dari disk privat sebelum menyetujui pesanan.</p>
       </div>
 
-      <div className="bg-white border border-[#E5E7EB] rounded-sm p-4">
+      <div className="bg-white border border-[#E5E7EB] rounded-sm p-4 flex flex-wrap gap-3">
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Cari nomor pesanan atau nama pembeli..."
+          className="flex-1 min-w-[200px] rounded-sm border border-[#E5E7EB] px-3.5 py-2 text-sm"
+        />
         <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-sm border border-[#E5E7EB] px-3.5 py-2 text-sm bg-white">
           <option value="">Semua Status</option>
           <option value="WAITING_VERIFICATION">Menunggu Verifikasi</option>
@@ -88,7 +105,12 @@ export function AdminPaymentsPage() {
                 <td className="py-3 px-4">{pay.order?.customer_name}</td>
                 <td className="py-3 px-4 text-xs uppercase">{pay.payment_method}</td>
                 <td className="py-3 px-4 font-semibold tabular-nums">{formatRupiah(pay.amount)}</td>
-                <td className="py-3 px-4"><PaymentStatusBadge status={pay.status} /></td>
+                <td className="py-3 px-4">
+                  <PaymentStatusBadge status={pay.status} />
+                  {pay.rejection_reason && (
+                    <div className="text-[11px] text-[#BA1A1A] mt-1 max-w-xs">{pay.rejection_reason}</div>
+                  )}
+                </td>
                 <td className="py-3 px-4 text-xs">
                   {pay.verifier?.name ? `${pay.verifier.name} (${formatDateTimeWIB(pay.verified_at)})` : '-'}
                 </td>
@@ -105,10 +127,11 @@ export function AdminPaymentsPage() {
                   {['WAITING_VERIFICATION', 'UNPAID', 'REJECTED'].includes(pay.status) && (
                     <button
                       type="button"
+                      disabled={verifyingId === pay.id}
                       onClick={() => handleVerify(pay)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-sm bg-[#13462E] text-white text-xs font-semibold"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-sm bg-[#13462E] text-white text-xs font-semibold disabled:opacity-50"
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Setujui
+                      <CheckCircle2 className="w-3.5 h-3.5" /> {verifyingId === pay.id ? '...' : 'Setujui'}
                     </button>
                   )}
                   {['WAITING_VERIFICATION', 'UNPAID'].includes(pay.status) && (

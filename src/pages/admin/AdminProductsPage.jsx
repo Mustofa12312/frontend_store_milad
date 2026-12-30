@@ -18,7 +18,7 @@ export function AdminProductsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [stockTarget, setStockTarget] = useState(null);
-  const [stockForm, setStockForm] = useState({ type: 'in', quantity: 10, note: '' });
+  const [stockForm, setStockForm] = useState({ product_variant_id: '', type: 'in', quantity: 10, note: '' });
   const [mediaTargetId, setMediaTargetId] = useState(null);
   const [uploadingImg, setUploadingImg] = useState(false);
   const [variantForm, setVariantForm] = useState({
@@ -37,6 +37,7 @@ export function AdminProductsPage() {
     discount_price: '',
     stock: 0,
     min_stock_threshold: 10,
+    weight: '',
     is_featured: false,
     is_preorder: false,
     preorder_mode: 'always',
@@ -68,6 +69,7 @@ export function AdminProductsPage() {
       discount_price: '',
       stock: 20,
       min_stock_threshold: 10,
+      weight: '',
       is_featured: false,
       is_preorder: false,
       preorder_mode: 'always',
@@ -89,6 +91,7 @@ export function AdminProductsPage() {
       discount_price: p.discount_price ? Number(p.discount_price) : '',
       stock: p.stock,
       min_stock_threshold: p.min_stock_threshold,
+      weight: p.weight ?? '',
       is_featured: Boolean(p.is_featured),
       is_preorder: Boolean(p.is_preorder),
       preorder_mode: p.preorder_mode || 'always',
@@ -109,6 +112,7 @@ export function AdminProductsPage() {
         discount_price: form.discount_price ? Number(form.discount_price) : null,
         stock: Number(form.stock),
         min_stock_threshold: Number(form.min_stock_threshold),
+        weight: form.weight !== '' ? Number(form.weight) : null,
         is_preorder: Boolean(form.is_preorder),
         preorder_mode: form.is_preorder ? (form.preorder_mode || 'always') : 'always',
         preorder_estimate: form.is_preorder && form.preorder_estimate ? form.preorder_estimate.trim() : null,
@@ -132,6 +136,7 @@ export function AdminProductsPage() {
     e.preventDefault();
     try {
       await adminApi.adjustStock(stockTarget.id, {
+        product_variant_id: stockForm.product_variant_id ? Number(stockForm.product_variant_id) : null,
         type: stockForm.type,
         quantity: Number(stockForm.quantity),
         note: stockForm.note,
@@ -139,6 +144,7 @@ export function AdminProductsPage() {
       toast.success('Stok diperbarui.');
       setStockTarget(null);
       qc.invalidateQueries({ queryKey: ['admin-products'] });
+      qc.invalidateQueries({ queryKey: ['admin-dashboard'] });
     } catch (err) {
       toast.error(extractApiError(err));
     }
@@ -331,7 +337,12 @@ export function AdminProductsPage() {
                         type="button"
                         onClick={() => {
                           setStockTarget(p);
-                          setStockForm({ type: 'in', quantity: 10, note: '' });
+                          setStockForm({
+                            product_variant_id: p.variants?.[0]?.id ? String(p.variants[0].id) : '',
+                            type: 'in',
+                            quantity: 10,
+                            note: '',
+                          });
                         }}
                         className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-sm border border-[#E5E7EB] text-xs font-semibold hover:border-[#13462E]"
                       >
@@ -418,6 +429,10 @@ export function AdminProductsPage() {
                 <label className="block text-xs font-semibold mb-1">Batas Stok Minimum *</label>
                 <input type="number" required min={0} value={form.min_stock_threshold} onChange={(e) => setForm({ ...form, min_stock_threshold: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
               </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">Berat (gram, Opsional)</label>
+                <input type="number" min={0} value={form.weight} onChange={(e) => setForm({ ...form, weight: e.target.value })} placeholder="Contoh: 350" className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
+              </div>
               <div className="sm:col-span-2">
                 <label className="block text-xs font-semibold mb-1">Deskripsi *</label>
                 <textarea required rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2" />
@@ -493,6 +508,23 @@ export function AdminProductsPage() {
               <button type="button" onClick={() => setStockTarget(null)}><X className="w-5 h-5" /></button>
             </div>
             <div className="space-y-3 text-sm">
+              {(stockTarget.variants || []).length > 0 && (
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Pilih Varian *</label>
+                  <select
+                    required
+                    value={stockForm.product_variant_id}
+                    onChange={(e) => setStockForm({ ...stockForm, product_variant_id: e.target.value })}
+                    className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2 bg-white"
+                  >
+                    {stockTarget.variants.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.variant_name}: {v.variant_value} (stok: {v.stock})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <div>
                 <label className="block text-xs font-semibold mb-1">Tipe Mutasi</label>
                 <select value={stockForm.type} onChange={(e) => setStockForm({ ...stockForm, type: e.target.value })} className="w-full rounded-sm border border-[#E5E7EB] px-3 py-2 bg-white">
